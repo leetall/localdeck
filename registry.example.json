@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "hubPort": 3099,
+  "portRange": {
+    "start": 3100,
+    "end": 3299
+  },
+  "backendPortRange": {
+    "start": 8100,
+    "end": 8299
+  },
+  "scanRoots": [
+    "/path/to/your/projects"
+  ],
+  "ignoredPaths": [],
+  "autoScan": {
+    "enabled": false,
+    "intervalSeconds": 60,
+    "autoImport": true
+  },
+  "groups": [
+    "AI Apps",
+    "Web Services",
+    "Prototypes"
+  ],
+  "globalEnv": {},
+  "envPresets": [],
+  "apps": [
+    {
+      "id": "my-vite-app",
+      "name": "My Vite App",
+      "kind": "frontend",
+      "group": "AI Apps",
+      "description": "Example Vite + React frontend app",
+      "cwd": "/path/to/your/projects/my-vite-app",
+      "port": 3100,
+      "url": "http://localhost:3100",
+      "framework": "Vite + React",
+      "command": "npm run dev -- --port 3100 --strictPort",
+      "tags": ["vite", "react"]
+    },
+    {
+      "id": "my-api-server",
+      "name": "My API Server",
+      "kind": "backend",
+      "group": "Web Services",
+      "description": "Example FastAPI / Node backend service",
+      "cwd": "/path/to/your/projects/my-api-server",
+      "port": 8100,
+      "url": "http://localhost:8100",
+      "framework": "Node.js",
+      "command": "npm run dev",
+      "tags": ["backend", "api"]
+    }
+  ]
+}

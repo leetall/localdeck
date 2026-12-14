@@ -1,0 +1,1521 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LocalDeck · 本地前后端应用与端口控制台</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%230b1f4b'/%3E%3Cstop offset='0.55' stop-color='%230052cc'/%3E%3Cstop offset='1' stop-color='%2318a0fb'/%3E%3C/linearGradient%3E%3ClinearGradient id='nd' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23ffffff'/%3E%3Cstop offset='1' stop-color='%23a5f3fc'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='2' y='2' width='60' height='60' rx='15' fill='url(%23bg)'/%3E%3Ccircle cx='32' cy='32' r='17' fill='none' stroke='rgba(255,255,255,0.22)' stroke-width='2'/%3E%3Cpath d='M32 15v10M32 39v10M15 32h10M39 32h10' stroke='rgba(255,255,255,0.75)' stroke-width='2.6' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='32' r='8.5' fill='url(%23nd)'/%3E%3Ccircle cx='32' cy='32' r='3.5' fill='%230052cc'/%3E%3Ccircle cx='32' cy='13' r='4.2' fill='%2334d399'/%3E%3Ccircle cx='51' cy='32' r='4.2' fill='%2338bdf8'/%3E%3Ccircle cx='32' cy='51' r='4.2' fill='%23a78bfa'/%3E%3Ccircle cx='13' cy='32' r='4.2' fill='%23ffffff'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --primary: #0052cc;
+      --primary-hover: #0747a6;
+      --primary-soft: #e9f2ff;
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --border: #dfe1e6;
+      --text: #172b4d;
+      --muted: #5e6c84;
+      --green: #00875a;
+      --green-bg: #e3fcef;
+      --amber: #ff8b00;
+      --amber-bg: #fffae6;
+      --red: #de350b;
+      --red-bg: #ffebe6;
+      --blue: #0052cc;
+      --blue-bg: #deebff;
+      --radius: 10px;
+      --shadow: 0 1px 3px rgba(9, 30, 66, 0.08), 0 1px 2px rgba(9, 30, 66, 0.04);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .topbar {
+      background: #fff;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .topbar-inner {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #0052cc, #2684ff);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 16px;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+    }
+    .brand-sub {
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      padding: 7px 14px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s;
+    }
+    .btn:hover { background: #f4f5f7; border-color: #c1c7d0; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    .btn-primary:hover { background: var(--primary-hover); border-color: var(--primary-hover); }
+    .btn-success {
+      background: var(--green);
+      border-color: var(--green);
+      color: #fff;
+    }
+    .btn-success:hover { background: #006644; }
+    .btn-danger {
+      background: #fff;
+      border-color: #ffbdad;
+      color: var(--red);
+    }
+    .btn-danger:hover { background: var(--red-bg); }
+    .btn-sm { padding: 5px 10px; font-size: 12px; }
+
+    .container {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 20px 24px 48px;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      box-shadow: var(--shadow);
+    }
+    .stat-label { font-size: 12px; color: var(--muted); font-weight: 500; }
+    .stat-value { font-size: 26px; font-weight: 700; margin-top: 4px; display: flex; align-items: baseline; gap: 8px; }
+    .stat-hint { font-size: 12px; color: var(--muted); font-weight: 400; }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+    .search-box {
+      flex: 1;
+      min-width: 240px;
+      max-width: 420px;
+      position: relative;
+    }
+    .search-box input {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 13px;
+      background: #fff;
+      outline: none;
+    }
+    .search-box input:focus { border-color: var(--primary); box-shadow: 0 0 0 2px var(--primary-soft); }
+
+    .filter-tabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .tab {
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .tab.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(390px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: border-color 0.15s;
+    }
+    .card:hover { border-color: #b3d4ff; }
+    .card.conflict { border-color: #ff8f73; background: #fffcfa; }
+
+    .card-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .card-title-wrap { min-width: 0; }
+    .card-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .card-id { font-size: 11px; color: var(--muted); font-family: Consolas, monospace; }
+
+    .port-badge {
+      font-family: Consolas, "JetBrains Mono", monospace;
+      font-size: 14px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 6px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      white-space: nowrap;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
+    .status-running { background: var(--green-bg); color: var(--green); }
+    .status-running .dot { background: var(--green); }
+    .status-external { background: var(--blue-bg); color: var(--primary); }
+    .status-external .dot { background: var(--primary); }
+    .status-starting { background: var(--amber-bg); color: #b65c02; }
+    .status-starting .dot { background: var(--amber); }
+    .status-conflict { background: var(--red-bg); color: var(--red); }
+    .status-conflict .dot { background: var(--red); }
+    .status-stopped { background: #ebecf0; color: var(--muted); }
+    .status-stopped .dot { background: #97a0af; }
+
+    .desc { font-size: 13px; color: #42526e; margin: 0; }
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 12px;
+    }
+    .chip {
+      background: #f4f5f7;
+      color: #42526e;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 11px;
+    }
+    .path-line {
+      font-size: 11px;
+      color: var(--muted);
+      font-family: Consolas, monospace;
+      background: #f8f9fb;
+      padding: 6px 8px;
+      border-radius: 5px;
+      word-break: break-all;
+      border: 1px solid #eef0f4;
+    }
+    .alert-box {
+      background: var(--red-bg);
+      color: var(--red);
+      border: 1px solid #ffbdad;
+      border-radius: 6px;
+      padding: 8px 10px;
+      font-size: 12px;
+    }
+    .card-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px solid #f0f1f4;
+      flex-wrap: wrap;
+    }
+    .btn-group { display: flex; gap: 6px; flex-wrap: wrap; }
+
+    /* Drawer for logs */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(9, 30, 66, 0.35);
+      z-index: 40;
+      display: none;
+    }
+    .drawer-backdrop.open { display: block; }
+    .drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      height: 100vh;
+      width: min(720px, 94vw);
+      background: #0f172a;
+      color: #e2e8f0;
+      z-index: 50;
+      display: flex;
+      flex-direction: column;
+      transform: translateX(100%);
+      transition: transform 0.2s ease;
+      box-shadow: -8px 0 24px rgba(0, 0, 0, 0.25);
+    }
+    .drawer.open { transform: translateX(0); }
+    .drawer-head {
+      padding: 14px 18px;
+      border-bottom: 1px solid #1e293b;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .drawer-head h3 { margin: 0; font-size: 15px; }
+    .log-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px 18px;
+      font-family: Consolas, "Cascadia Code", monospace;
+      font-size: 12px;
+      line-height: 1.55;
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+    .log-line { margin-bottom: 2px; }
+    .log-ts { color: #64748b; margin-right: 8px; }
+    .log-stderr { color: #fca5a5; }
+    .log-system { color: #38bdf8; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(9, 30, 66, 0.45);
+      z-index: 60;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #fff;
+      border-radius: 10px;
+      width: min(580px, 96vw);
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: 0 12px 32px rgba(9, 30, 66, 0.25);
+    }
+    .modal-head {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .modal-head h3 { margin: 0; font-size: 16px; }
+    .modal-body { padding: 18px 20px; display: flex; flex-direction: column; gap: 12px; }
+    .modal-foot {
+      padding: 12px 20px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .field label { font-size: 12px; font-weight: 600; color: #42526e; }
+    .field input, .field textarea {
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 13px;
+      font-family: inherit;
+    }
+    .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .scan-item {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #172b4d;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-size: 13px;
+      z-index: 80;
+      display: none;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2);
+    }
+    .toast.show { display: block; }
+    .empty {
+      text-align: center;
+      padding: 48px 16px;
+      color: var(--muted);
+      background: #fff;
+      border-radius: var(--radius);
+      border: 1px dashed var(--border);
+    }
+    .settings-modal { width: 700px; max-width: 96vw; }
+    .settings-tabs { display: flex; gap: 6px; padding: 10px 18px 0; border-bottom: 1px solid var(--border); background: #fafbfc; }
+    .settings-tab { padding: 8px 14px; font-size: 13px; font-weight: 500; color: var(--muted); background: transparent; border: none; border-bottom: 2px solid transparent; cursor: pointer; margin-bottom: -1px; }
+    .settings-tab.active { color: var(--primary); border-bottom-color: var(--primary); font-weight: 600; }
+    .settings-pane { display: none; }
+    .settings-pane.active { display: block; }
+    .sys-env-box { background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; margin-bottom: 14px; font-size: 12px; }
+    .sys-env-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px 12px; margin-top: 6px; }
+    .sys-env-item { display: flex; align-items: center; gap: 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .sys-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+    .sys-dot.ok { background: #22c55e; }
+    .sys-dot.miss { background: #cbd5e1; }
+    .preset-card { border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; margin-bottom: 10px; background: #fff; }
+    .preset-card-head { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; }
+    .preset-card-head input { padding: 6px 9px; border: 1px solid var(--border); border-radius: 6px; font-size: 12px; }
+    .hint-box { font-size: 12px; color: var(--muted); background: #f4f7fb; border-radius: 6px; padding: 8px 10px; margin-bottom: 10px; line-height: 1.5; }
+    .group-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+    .group-pills { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .group-pill { padding: 5px 12px; border-radius: 999px; border: 1px solid var(--border); background: #fff; color: var(--muted); font-size: 12.5px; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; transition: all .15s; }
+    .group-pill:hover { border-color: #93c5fd; color: var(--text); }
+    .group-pill.active { background: var(--primary); border-color: var(--primary); color: #fff; font-weight: 600; box-shadow: 0 2px 6px rgba(0, 82, 204, 0.28); }
+    .group-pill.active:hover { background: var(--primary-hover); border-color: var(--primary-hover); color: #fff; }
+    .group-pill .cnt { font-size: 11px; opacity: .78; }
+    .group-pill.active .cnt { background: rgba(255, 255, 255, 0.22); color: #fff; opacity: 1; padding: 1px 6px; border-radius: 999px; }
+    .group-actions { display: flex; align-items: center; gap: 6px; }
+    .pin-btn { border: none; background: transparent; cursor: pointer; font-size: 15px; line-height: 1; padding: 2px 4px; color: #cbd5e1; transition: color .15s; }
+    .pin-btn:hover { color: #f59e0b; }
+    .pin-btn.pinned { color: #f59e0b; }
+    .adv-toggle { width: 100%; display: flex; align-items: center; justify-content: space-between; padding: 8px 11px; border: 1px dashed var(--border); border-radius: 7px; background: #fafbfc; color: var(--muted); font-size: 12.5px; font-weight: 500; cursor: pointer; margin-top: 4px; }
+    .adv-toggle:hover { border-color: #93c5fd; color: var(--text); background: #f4f8ff; }
+    .adv-box { display: none; margin-top: 10px; padding: 12px; border: 1px solid var(--border); border-radius: 8px; background: #fafbfc; }
+    .adv-box.open { display: block; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-icon" style="background:none;padding:0">
+          <svg width="36" height="36" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="hubBg" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#0b1f4b"/>
+                <stop offset="55%" stop-color="#0052cc"/>
+                <stop offset="100%" stop-color="#18a0fb"/>
+              </linearGradient>
+              <linearGradient id="hubCore" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#ffffff"/>
+                <stop offset="100%" stop-color="#a5f3fc"/>
+              </linearGradient>
+            </defs>
+            <rect x="2" y="2" width="60" height="60" rx="15" fill="url(#hubBg)"/>
+            <circle cx="32" cy="32" r="17" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="2"/>
+            <path d="M32 15v10M32 39v10M15 32h10M39 32h10" stroke="rgba(255,255,255,0.8)" stroke-width="2.6" stroke-linecap="round"/>
+            <circle cx="32" cy="32" r="8.5" fill="url(#hubCore)"/>
+            <circle cx="32" cy="32" r="3.5" fill="#0052cc"/>
+            <circle cx="32" cy="13" r="4.2" fill="#34d399"/>
+            <circle cx="51" cy="32" r="4.2" fill="#38bdf8"/>
+            <circle cx="32" cy="51" r="4.2" fill="#a78bfa"/>
+            <circle cx="13" cy="32" r="4.2" fill="#ffffff"/>
+          </svg>
+        </div>
+        <div>
+          <h1>LocalDeck</h1>
+          <div class="brand-sub" id="subInfo">本地 AI 前端应用与端口统一控制面板</div>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="btn" onclick="openSettingsModal()">⚙ 系统设置</button>
+        <button class="btn" onclick="openScanModal()">🔍 立即扫描</button>
+        <button class="btn btn-primary" onclick="openAppModal()">＋ 新增应用</button>
+        <button class="btn" onclick="loadStatus(true)">↻ 刷新</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="pendingBanner" class="alert-box" style="display:none;margin-bottom:14px;background:var(--primary-soft);border-color:#b3d4ff;color:var(--primary);display:none;align-items:center;justify-content:space-between;gap:12px;">
+      <span id="pendingBannerText"></span>
+      <button class="btn btn-sm btn-primary" onclick="openScanModal()">查看并导入</button>
+    </div>
+    <section class="stats">
+      <div class="stat-card">
+        <div class="stat-label">已登记应用</div>
+        <div class="stat-value"><span id="statTotal">0</span><span class="stat-hint" id="statRange">端口池 3100-3299</span></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">运行中</div>
+        <div class="stat-value" style="color: var(--green)"><span id="statRunning">0</span><span class="stat-hint">可立即访问</span></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">未启动</div>
+        <div class="stat-value" style="color: var(--muted)"><span id="statStopped">0</span><span class="stat-hint">一键拉起</span></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">端口冲突 / 异常</div>
+        <div class="stat-value" id="statConflictsWrap"><span id="statConflicts">0</span><span class="stat-hint" id="statNextPort">下个可用端口: -</span></div>
+      </div>
+    </section>
+
+    <section class="group-bar">
+      <div class="group-pills" id="groupPills"></div>
+      <div class="group-actions" id="groupActions"></div>
+    </section>
+
+    <section class="toolbar">
+      <div class="search-box">
+        <input id="searchInput" type="text" placeholder="搜索应用名、端口（如 3101）、技术栈、标签或路径..." oninput="renderApps()" />
+      </div>
+      <select id="kindFilter" onchange="renderApps(true)" style="padding:8px 10px;border:1px solid var(--border);border-radius:6px;font-size:13px;background:#fff;color:var(--text);">
+        <option value="">前端 + 后端</option>
+        <option value="frontend">仅前端</option>
+        <option value="backend">仅后端</option>
+      </select>
+      <select id="rootFilter" onchange="renderApps(true)" style="padding:8px 10px;border:1px solid var(--border);border-radius:6px;font-size:13px;background:#fff;color:var(--text);">
+        <option value="">全部来源目录</option>
+      </select>
+      <div class="filter-tabs" id="filterTabs">
+        <button class="tab active" data-filter="all" onclick="setFilter('all')">全部</button>
+        <button class="tab" data-filter="running" onclick="setFilter('running')">运行中</button>
+        <button class="tab" data-filter="stopped" onclick="setFilter('stopped')">未启动</button>
+        <button class="tab" data-filter="conflict" onclick="setFilter('conflict')">端口冲突</button>
+      </div>
+    </section>
+
+    <section id="appGrid" class="grid"></section>
+  </main>
+
+  <!-- Log Drawer -->
+  <div id="drawerBackdrop" class="drawer-backdrop" onclick="closeLogs()"></div>
+  <aside id="logDrawer" class="drawer">
+    <div class="drawer-head">
+      <h3 id="logTitle">实时日志</h3>
+      <div class="btn-group">
+        <button class="btn btn-sm" onclick="clearCurrentLogs()">清空</button>
+        <button class="btn btn-sm" onclick="closeLogs()">关闭</button>
+      </div>
+    </div>
+    <div id="logBody" class="log-body"></div>
+  </aside>
+
+  <!-- Add / Edit App Modal -->
+  <div id="appModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="appModalTitle">新增应用</h3>
+        <button class="btn btn-sm" onclick="closeAppModal()">✕</button>
+      </div>
+      <div class="modal-body" style="max-height:72vh;overflow-y:auto">
+        <input type="hidden" id="editId" />
+        <div class="field-row">
+          <div class="field">
+            <label>应用名称 *</label>
+            <input id="fName" placeholder="例如：AI 智能问答工作台" />
+          </div>
+          <div class="field">
+            <label>服务类型</label>
+            <select id="fKind" onchange="onKindChange()" style="padding:8px 10px;border:1px solid var(--border);border-radius:6px;font-size:13px;background:#fff;">
+              <option value="frontend">前端应用（端口池 3100-3299）</option>
+              <option value="backend">后端服务（端口池 8100-8299）</option>
+            </select>
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label>固定端口 *（自动防冲突）</label>
+            <input id="fPort" type="number" oninput="syncPortToUrl()" />
+          </div>
+          <div class="field">
+            <label>所属业务分组</label>
+            <select id="fGroup" style="padding:8px 10px;border:1px solid var(--border);border-radius:6px;font-size:13px;background:#fff;">
+              <option value="">未分组</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label>项目目录 (cwd) *</label>
+          <input id="fCwd" placeholder="例如：D:\projects\my-app 或 ~/projects/my-app" />
+        </div>
+        <div class="field">
+          <label>启动命令 *</label>
+          <input id="fCommand" placeholder="例如：npm run dev -- --port 3104 --strictPort" />
+        </div>
+        <div class="field">
+          <label>功能简介</label>
+          <input id="fDesc" placeholder="一句话说明这个程序是干什么的" />
+        </div>
+
+        <button type="button" class="adv-toggle" id="advToggleBtn" onclick="toggleAdvancedFields()">
+          <span id="advToggleLabel">▸ 高级配置（URL / 技术栈 / 标签 / 环境预设与环境变量）</span>
+          <span id="advToggleHint" style="font-size:11px;color:var(--primary)"></span>
+        </button>
+        <div id="advBox" class="adv-box">
+          <div class="field-row">
+            <div class="field">
+              <label>访问地址 (URL)</label>
+              <input id="fUrl" placeholder="http://localhost:3104" />
+            </div>
+            <div class="field">
+              <label>技术栈</label>
+              <input id="fFramework" placeholder="Vite + Vue / Next.js / FastAPI / Spring Boot" />
+            </div>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label>环境预设（局部选择，覆盖全局）</label>
+              <select id="fEnvPreset" style="padding:8px 10px;border:1px solid var(--border);border-radius:6px;font-size:13px;background:#fff;">
+                <option value="">跟随系统与全局默认</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>标签（逗号分隔）</label>
+              <input id="fTags" placeholder="ai, vite, spring-boot" />
+            </div>
+          </div>
+          <div class="field">
+            <label>局部环境变量（可选，每行 KEY=VALUE，优先级最高；设置 JAVA_HOME 自动前置 bin 到 PATH）</label>
+            <textarea id="fEnv" rows="3" style="font-family:Consolas,monospace;font-size:12px" placeholder="例如：&#10;SPRING_PROFILES_ACTIVE=dev&#10;JAVA_HOME=C:\Program Files\Java\jdk1.8.0_361"></textarea>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label>细分类别</label>
+              <input id="fCategory" placeholder="AI前端 / 后端服务 / 可视化前端" />
+            </div>
+            <div class="field">
+              <label>备注</label>
+              <input id="fNotes" placeholder="可选：如依赖的中间件、测试账号等" />
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn" onclick="closeAppModal()">取消</button>
+        <button class="btn btn-primary" onclick="saveAppForm()">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scan Modal -->
+  <div id="scanModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>扫描工作区新项目</h3>
+        <button class="btn btn-sm" onclick="closeScanModal()">✕</button>
+      </div>
+      <div class="modal-body" id="scanBody">正在扫描目录...</div>
+      <div class="modal-foot">
+        <button class="btn" onclick="closeScanModal()">关闭</button>
+        <button class="btn btn-primary" id="btnImportScan" onclick="importScanned()" style="display:none">一键导入选中项目</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settingsModal" class="modal-backdrop">
+    <div class="modal settings-modal">
+      <div class="modal-head">
+        <h3>⚙ 系统设置（全局配置）</h3>
+        <button class="btn btn-sm" onclick="closeSettingsModal()">✕</button>
+      </div>
+      <div class="settings-tabs">
+        <button class="settings-tab active" data-pane="paneScan" onclick="switchSettingsTab('paneScan')">🔍 扫描与发现</button>
+        <button class="settings-tab" data-pane="paneGroups" onclick="switchSettingsTab('paneGroups')">📁 业务分组</button>
+        <button class="settings-tab" data-pane="panePorts" onclick="switchSettingsTab('panePorts')">🔌 端口池配置</button>
+        <button class="settings-tab" data-pane="paneEnv" onclick="switchSettingsTab('paneEnv')">🧬 全局环境与预设</button>
+      </div>
+      <div class="modal-body" style="max-height:66vh;overflow-y:auto">
+        <!-- Pane 1: Scan -->
+        <div id="paneScan" class="settings-pane active">
+          <div class="field">
+            <label>监控扫描目录（每行一个绝对路径，支持 AI 项目目录、传统 Maven/Java 业务目录等）</label>
+            <textarea id="sRoots" rows="5" style="font-family:Consolas,monospace" placeholder="D:\projects&#10;~/workspace&#10;/Users/you/dev"></textarea>
+          </div>
+          <div class="field-row">
+            <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer">
+              <input type="checkbox" id="sAutoEnabled" /> 开启后台定时自动扫描
+            </label>
+            <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer">
+              <input type="checkbox" id="sAutoImport" /> 发现新项目自动分配端口并导入
+            </label>
+          </div>
+          <div class="field" style="max-width:260px">
+            <label>自动扫描间隔（秒，最小 15）</label>
+            <input id="sInterval" type="number" min="15" value="60" />
+          </div>
+        </div>
+
+        <!-- Pane 2: Groups -->
+        <div id="paneGroups" class="settings-pane">
+          <div class="hint-box">通过业务分组管理大量项目（例如：AI 应用、传统业务A、原型与工具）。在主面板选中某个分组后，支持一键整组启动或停止。</div>
+          <div class="field">
+            <label>自定义业务分组（每行一个分组名称）</label>
+            <textarea id="sGroups" rows="6" placeholder="AI 应用&#10;传统业务&#10;原型与工具"></textarea>
+          </div>
+        </div>
+
+        <!-- Pane 3: Ports -->
+        <div id="panePorts" class="settings-pane">
+          <div class="hint-box">前端与后端使用独立端口池，新增或扫描项目时自动按区间顺延分配，避免冲突。</div>
+          <div class="field-row">
+            <div class="field">
+              <label>前端端口池范围</label>
+              <div style="display:flex;gap:6px;align-items:center">
+                <input id="sPortStart" type="number" style="width:100%" />
+                <span>-</span>
+                <input id="sPortEnd" type="number" style="width:100%" />
+              </div>
+            </div>
+            <div class="field">
+              <label>后端端口池范围（Java / Python / Node）</label>
+              <div style="display:flex;gap:6px;align-items:center">
+                <input id="sBackendPortStart" type="number" style="width:100%" />
+                <span>-</span>
+                <input id="sBackendPortEnd" type="number" style="width:100%" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pane 3: Global Env & Presets -->
+        <div id="paneEnv" class="settings-pane">
+          <div class="sys-env-box">
+            <div style="font-weight:600;color:var(--text)">本机系统环境检测（应用默认自动继承系统环境变量）</div>
+            <div class="sys-env-grid" id="sysEnvGrid">正在检测...</div>
+          </div>
+
+          <div class="field">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+              <label style="margin:0;font-weight:600;color:var(--text)">环境预设（如多版本 JDK / Maven / Python，可在单个应用编辑页按需选用）</label>
+              <div style="display:flex;gap:6px">
+                <button type="button" class="btn btn-sm" onclick="addPresetTemplate('jdk8')">+ JDK 8 模板</button>
+                <button type="button" class="btn btn-sm" onclick="addPresetTemplate('jdk17')">+ JDK 17 模板</button>
+                <button type="button" class="btn btn-sm btn-primary" onclick="addPresetTemplate('blank')">+ 自定义预设</button>
+              </div>
+            </div>
+            <div class="hint-box">提示：预设或局部配置中填写 <code>JAVA_HOME</code> / <code>MAVEN_HOME</code> / <code>NODE_HOME</code> 时，启动应用会自动将其 <code>bin</code> 目录前置到 <code>PATH</code>。优先级：系统环境 &lt; 全局变量 &lt; 环境预设 &lt; 应用局部变量。</div>
+            <div id="presetList"></div>
+          </div>
+
+          <div class="field">
+            <label>全局环境变量（对所有应用生效，每行 KEY=VALUE，# 开头为注释）</label>
+            <textarea id="sGlobalEnv" rows="4" style="font-family:Consolas,monospace;font-size:12px" placeholder="例如：&#10;# 所有 Java 服务默认配置&#10;MAVEN_OPTS=-Xmx1024m"></textarea>
+          </div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn" onclick="closeSettingsModal()">取消</button>
+        <button class="btn btn-primary" onclick="saveSettings()">保存设置</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    let state = { summary: {}, apps: [], groups: [] };
+    let currentFilter = 'all';
+    let currentGroup = 'all';
+    let currentLogAppId = null;
+    let logEventSource = null;
+    let scannedCandidates = [];
+    let lastRenderSig = '';
+    let firstRunPrompted = false;
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => el.classList.remove('show'), 2800);
+    }
+
+    async function api(url, options = {}) {
+      const res = await fetch(url, {
+        headers: { 'Content-Type': 'application/json' },
+        ...options,
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || `请求失败 (${res.status})`);
+      return data;
+    }
+
+    async function loadStatus(force = false) {
+      try {
+        state = await api('/api/status' + (force ? '?force=1' : ''));
+        renderSummary();
+        renderApps(false);
+        if (state.firstRun && !firstRunPrompted) {
+          firstRunPrompted = true;
+          openSettingsModal();
+          showToast('欢迎使用！请添加你的代码目录并保存，将自动扫描所有前后端项目');
+        }
+      } catch (err) {
+        showToast('刷新状态失败: ' + err.message);
+      }
+    }
+
+    function renderSummary() {
+      const s = state.summary || {};
+      document.getElementById('statTotal').textContent = s.total ?? 0;
+      document.getElementById('statRunning').textContent = s.running ?? 0;
+      document.getElementById('statStopped').textContent = s.stopped ?? 0;
+      document.getElementById('statConflicts').textContent = s.conflicts ?? 0;
+      document.getElementById('statConflictsWrap').style.color = (s.conflicts || 0) > 0 ? 'var(--red)' : 'var(--text)';
+      const autoText = state.autoScan?.enabled
+        ? `自动扫描已开启（每 ${state.autoScan.intervalSeconds}s${state.autoScan.autoImport ? ' · 自动导入' : ''}）`
+        : '自动扫描已关闭';
+      if (s.portRange) {
+        document.getElementById('statRange').textContent = `端口池 ${s.portRange.start}-${s.portRange.end}`;
+        document.getElementById('subInfo').textContent = `面板 :${s.hubPort} · 已分配 ${s.usedPortsCount}/${s.totalPortsCount} 端口 · ${autoText}`;
+      }
+      document.getElementById('statNextPort').textContent = s.nextPort ? `下个可用端口: ${s.nextPort}` : '端口池已满';
+
+      // Pending discovered banner
+      const pendingCount = state.autoScanState?.pendingCount || 0;
+      const banner = document.getElementById('pendingBanner');
+      if (pendingCount > 0) {
+        document.getElementById('pendingBannerText').textContent = `🔍 后台自动扫描发现 ${pendingCount} 个未登记的新前端项目`;
+        banner.style.display = 'flex';
+      } else {
+        banner.style.display = 'none';
+      }
+
+      // Sync source root filter options
+      const rootSel = document.getElementById('rootFilter');
+      const prevVal = rootSel.value;
+      const roots = state.scanRoots || [];
+      rootSel.innerHTML = `<option value="">全部来源目录 (${roots.length})</option>` +
+        roots.map((r) => `<option value="${esc(r.toLowerCase())}">${esc(r)}</option>`).join('');
+      if ([...rootSel.options].some((o) => o.value === prevVal)) {
+        rootSel.value = prevVal;
+      }
+      renderGroupBar();
+    }
+
+    function renderGroupBar() {
+      const apps = state.apps || [];
+      const configuredGroups = state.groups || [];
+      const appGroups = apps.map((a) => (a.group || '').trim()).filter(Boolean);
+      const allGroups = [...new Set([...configuredGroups, ...appGroups])];
+
+      const pinnedCount = apps.filter((a) => a.pinned === true).length;
+      const ungroupedCount = apps.filter((a) => !(a.group && a.group.trim())).length;
+
+      const pills = [
+        { key: 'all', label: '全部', count: apps.length },
+        ...(pinnedCount > 0 ? [{ key: '__pinned__', label: '★ 常用置顶', count: pinnedCount }] : []),
+        ...allGroups.map((g) => ({
+          key: g,
+          label: `📁 ${g}`,
+          count: apps.filter((a) => (a.group || '').trim() === g).length,
+        })),
+        { key: '__ungrouped__', label: '未分组', count: ungroupedCount },
+      ];
+
+      if (!pills.some((p) => p.key === currentGroup)) currentGroup = 'all';
+
+      document.getElementById('groupPills').innerHTML =
+        pills.map((p) => `
+          <button class="group-pill ${currentGroup === p.key ? 'active' : ''}" onclick="setGroup('${esc(p.key)}')">
+            <span>${esc(p.label)}</span><span class="cnt">${p.count}</span>
+          </button>
+        `).join('') +
+        `<button class="group-pill" style="border-style:dashed" onclick="openSettingsModal('paneGroups')">＋ 管理分组</button>`;
+
+      const actionsEl = document.getElementById('groupActions');
+      if (currentGroup !== 'all') {
+        const curCount = pills.find((p) => p.key === currentGroup)?.count || 0;
+        if (curCount > 0) {
+          actionsEl.innerHTML = `
+            <button class="btn btn-sm btn-success" onclick="groupBatchAction('start')">▶ 启动本组 (${curCount})</button>
+            <button class="btn btn-sm btn-danger" onclick="groupBatchAction('stop')">■ 停止本组</button>
+          `;
+        } else {
+          actionsEl.innerHTML = '';
+        }
+      } else {
+        actionsEl.innerHTML = '';
+      }
+    }
+
+    function setGroup(g) {
+      currentGroup = g;
+      renderGroupBar();
+      renderApps(true);
+    }
+
+    async function groupBatchAction(action) {
+      const label = action === 'start' ? '启动' : '停止';
+      try {
+        const res = await api('/api/groups/action', {
+          method: 'POST',
+          body: JSON.stringify({ group: currentGroup, action }),
+        });
+        showToast(`本组${label}完成：成功 ${res.ok}/${res.total}${res.errors?.length ? `（${res.errors.length} 项失败）` : ''}`);
+        setTimeout(() => loadStatus(true), 600);
+        setTimeout(() => loadStatus(true), 2000);
+      } catch (err) {
+        showToast(`批量${label}失败: ` + err.message);
+      }
+    }
+
+    async function togglePin(id, pinned) {
+      try {
+        await api(`/api/apps/${encodeURIComponent(id)}`, {
+          method: 'PUT',
+          body: JSON.stringify({ pinned: !pinned }),
+        });
+        loadStatus(true);
+      } catch (err) {
+        showToast('置顶操作失败: ' + err.message);
+      }
+    }
+
+    function setFilter(f) {
+      currentFilter = f;
+      document.querySelectorAll('#filterTabs .tab').forEach((t) => {
+        t.classList.toggle('active', t.dataset.filter === f);
+      });
+      renderApps(true);
+    }
+
+    function esc(s) {
+      return String(s ?? '').replace(/[&<>"']/g, (c) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[c]));
+    }
+
+    function statusBadge(app) {
+      const st = app.runtime?.status || 'stopped';
+      if (app.duplicateWith?.length > 0) {
+        return `<span class="status-pill status-conflict"><span class="dot"></span>登记端口重复</span>`;
+      }
+      const map = {
+        running: ['status-running', '运行中'],
+        external: ['status-external', '外部运行中'],
+        starting: ['status-starting', '启动中...'],
+        conflict: ['status-conflict', '端口被占用'],
+        stopped: ['status-stopped', '未启动'],
+      };
+      const [cls, label] = map[st] || map.stopped;
+      return `<span class="status-pill ${cls}"><span class="dot"></span>${label}</span>`;
+    }
+
+    function renderApps(forceRender = true) {
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+      const rootPrefix = document.getElementById('rootFilter').value;
+      const kindVal = document.getElementById('kindFilter').value;
+      const grid = document.getElementById('appGrid');
+
+      const filtered = (state.apps || []).filter((app) => {
+        const st = app.runtime?.status || 'stopped';
+        const appKind = app.kind || 'frontend';
+        const isConflict = st === 'conflict' || (app.duplicateWith && app.duplicateWith.length > 0);
+        if (currentFilter === 'running' && !(st === 'running' || st === 'external' || st === 'starting')) return false;
+        if (currentFilter === 'stopped' && st !== 'stopped') return false;
+        if (currentFilter === 'conflict' && !isConflict) return false;
+        if (kindVal && appKind !== kindVal) return false;
+        if (rootPrefix && !String(app.cwd || '').toLowerCase().startsWith(rootPrefix)) return false;
+        if (currentGroup === '__pinned__' && app.pinned !== true) return false;
+        if (currentGroup === '__ungrouped__' && (app.group && app.group.trim())) return false;
+        if (currentGroup !== 'all' && currentGroup !== '__pinned__' && currentGroup !== '__ungrouped__' && (app.group || '').trim() !== currentGroup) return false;
+        if (!q) return true;
+        const hay = [app.id, app.name, app.description, app.group, app.framework, app.category, appKind, app.cwd, app.port, ...(app.tags || [])]
+          .join(' ')
+          .toLowerCase();
+        return hay.includes(q);
+      }).sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
+
+      const sig = JSON.stringify([q, rootPrefix, kindVal, currentFilter, currentGroup, state.envPresets, filtered.map((a) => [
+        a.id, a.name, a.kind, a.group, a.pinned, a.description, a.port, a.framework, a.category, a.cwd, a.exists,
+        a.runtime?.status, a.runtime?.pid, a.duplicateWith, a.tags, a.envPresetId, Object.keys(a.env || {})
+      ])]);
+      if (!forceRender && sig === lastRenderSig) return;
+      lastRenderSig = sig;
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="empty" style="grid-column: 1 / -1">没有匹配的应用。你可以点击右上角“扫描发现新项目”或“新增应用”。</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map((app) => {
+        const st = app.runtime?.status || 'stopped';
+        const isRunning = st === 'running' || st === 'external' || st === 'starting';
+        const isConflict = st === 'conflict' || (app.duplicateWith && app.duplicateWith.length > 0);
+
+        let alertHtml = '';
+        if (app.duplicateWith?.length > 0) {
+          alertHtml += `<div class="alert-box">⚠️ 端口 <b>${app.port}</b> 在注册表中与 [${esc(app.duplicateWith.join(', '))}] 重复，请点击编辑修改端口。</div>`;
+        }
+        if (st === 'conflict') {
+          alertHtml += `<div class="alert-box">⚠️ 端口 <b>${app.port}</b> 正被其他进程占用：PID ${app.runtime.pid} (${esc(app.runtime.processName)})</div>`;
+        }
+        if (!app.exists) {
+          alertHtml += `<div class="alert-box">⚠️ 项目目录不存在，请检查路径是否移动或删除。</div>`;
+        }
+
+        const pidChip = app.runtime?.pid ? `<span class="chip">PID ${app.runtime.pid}</span>` : '';
+        const kindBadge = (app.kind === 'backend')
+          ? `<span class="chip" style="background:#f3e8ff;color:#6b21a8;font-weight:600">后端</span>`
+          : `<span class="chip" style="background:#e9f2ff;color:#0052cc;font-weight:600">前端</span>`;
+        const presetObj = app.envPresetId ? (state.envPresets || []).find((p) => p.id === app.envPresetId) : null;
+        const presetBadge = presetObj
+          ? `<span class="chip" style="background:#ecfdf5;color:#047857;font-weight:600" title="使用全局环境预设">🧬 ${esc(presetObj.name)}</span>`
+          : '';
+        const localEnvCount = Object.keys(app.env || {}).length;
+        const localEnvBadge = localEnvCount > 0
+          ? `<span class="chip" style="background:#fff7ed;color:#c2410c" title="已配置 ${localEnvCount} 项局部环境变量">⚙ Env(${localEnvCount})</span>`
+          : '';
+        const groupBadge = (app.group && app.group.trim())
+          ? `<span class="chip" style="background:#eef2ff;color:#4338ca;font-weight:500">📁 ${esc(app.group)}</span>`
+          : '';
+        const tagsHtml = (app.tags || []).map((t) => `<span class="chip">#${esc(t)}</span>`).join('');
+
+        return `
+          <article class="card ${isConflict ? 'conflict' : ''}">
+            <div class="card-head">
+              <div class="card-title-wrap">
+                <h2 class="card-title">
+                  <button class="pin-btn ${app.pinned ? 'pinned' : ''}" title="${app.pinned ? '取消置顶' : '星标置顶'}" onclick="togglePin('${esc(app.id)}', ${app.pinned ? 'true' : 'false'})">${app.pinned ? '★' : '☆'}</button>
+                  <span style="cursor:pointer" title="点击编辑名称与描述" onclick="openAppModal('${esc(app.id)}')">${esc(app.name)}</span>
+                  ${statusBadge(app)}
+                </h2>
+                <div class="card-id">${esc(app.id)} · ${esc(app.category || '未分类')}</div>
+              </div>
+              <div class="port-badge">:${app.port}</div>
+            </div>
+            <p class="desc" style="cursor:pointer" title="点击编辑描述" onclick="openAppModal('${esc(app.id)}')">${esc(app.description || '点击添加项目简介...')}</p>
+            <div class="meta">
+              ${kindBadge}
+              ${groupBadge}
+              <span class="chip">${esc(app.framework || 'Web')}</span>
+              ${presetBadge}
+              ${localEnvBadge}
+              ${pidChip}
+              ${tagsHtml}
+            </div>
+            <div class="path-line" title="${esc(app.command)}">${esc(app.cwd)}</div>
+            ${alertHtml}
+            <div class="card-foot">
+              <div class="btn-group">
+                ${!isRunning
+                  ? `<button class="btn btn-sm btn-success" onclick="appAction('${esc(app.id)}','start')" ${!app.exists ? 'disabled' : ''}>▶ 启动</button>`
+                  : `<button class="btn btn-sm btn-danger" onclick="appAction('${esc(app.id)}','stop')">■ 停止</button>
+                     <button class="btn btn-sm" onclick="appAction('${esc(app.id)}','restart')">↻ 重启</button>`
+                }
+                ${st === 'conflict'
+                  ? `<button class="btn btn-sm btn-danger" onclick="appAction('${esc(app.id)}','stop')">释放端口</button>`
+                  : ''
+                }
+                <a class="btn btn-sm ${isRunning ? 'btn-primary' : ''}" href="${esc(app.url)}" target="_blank" style="text-decoration:none">↗ 打开</a>
+              </div>
+              <div class="btn-group">
+                <button class="btn btn-sm" onclick="openLogs('${esc(app.id)}','${esc(app.name)}')">日志</button>
+                <button class="btn btn-sm" onclick="openFolder('${esc(app.id)}')">目录</button>
+                <button class="btn btn-sm" onclick="openAppModal('${esc(app.id)}')">编辑</button>
+                <button class="btn btn-sm" onclick="deleteApp('${esc(app.id)}','${esc(app.name)}')">删除</button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    async function appAction(id, action) {
+      try {
+        await api(`/api/apps/${encodeURIComponent(id)}/${action}`, { method: 'POST' });
+        const label = { start: '已发起启动', stop: '已停止', restart: '正在重启' }[action] || '操作成功';
+        showToast(`${label}: ${id}`);
+        if (action === 'start' || action === 'restart') {
+          const app = state.apps.find((a) => a.id === id);
+          if (app) openLogs(app.id, app.name);
+        }
+        setTimeout(() => loadStatus(true), 500);
+        setTimeout(() => loadStatus(true), 2000);
+      } catch (err) {
+        showToast('操作失败: ' + err.message);
+      }
+    }
+
+    async function openFolder(id) {
+      try {
+        await api(`/api/apps/${encodeURIComponent(id)}/open-folder`, { method: 'POST' });
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
+
+    function openLogs(id, name) {
+      currentLogAppId = id;
+      document.getElementById('logTitle').textContent = `实时日志 · ${name} (${id})`;
+      const body = document.getElementById('logBody');
+      body.innerHTML = '';
+      document.getElementById('drawerBackdrop').classList.add('open');
+      document.getElementById('logDrawer').classList.add('open');
+
+      if (logEventSource) logEventSource.close();
+      logEventSource = new EventSource(`/api/apps/${encodeURIComponent(id)}/logs?stream=1`);
+      logEventSource.onmessage = (ev) => {
+        const entry = JSON.parse(ev.data);
+        const div = document.createElement('div');
+        div.className = 'log-line ' + (entry.stream === 'stderr' ? 'log-stderr' : entry.stream === 'system' ? 'log-system' : '');
+        div.innerHTML = `<span class="log-ts">[${esc(entry.ts)}]</span>${esc(entry.text)}`;
+        body.appendChild(div);
+        body.scrollTop = body.scrollHeight;
+      };
+    }
+
+    function closeLogs() {
+      if (logEventSource) {
+        logEventSource.close();
+        logEventSource = null;
+      }
+      currentLogAppId = null;
+      document.getElementById('drawerBackdrop').classList.remove('open');
+      document.getElementById('logDrawer').classList.remove('open');
+    }
+
+    async function clearCurrentLogs() {
+      if (!currentLogAppId) return;
+      await api(`/api/apps/${encodeURIComponent(currentLogAppId)}/logs`, { method: 'DELETE' });
+      document.getElementById('logBody').innerHTML = '';
+    }
+
+    async function onKindChange() {
+      if (document.getElementById('editId').value) return;
+      const kind = document.getElementById('fKind').value;
+      const { port } = await api(`/api/next-port?kind=${kind}`).catch(() => ({ port: kind === 'backend' ? 8100 : 3100 }));
+      document.getElementById('fPort').value = port;
+      document.getElementById('fUrl').value = `http://localhost:${port}`;
+      if (kind === 'backend') {
+        document.getElementById('fCategory').value = '后端服务';
+        document.getElementById('fFramework').value = 'Python + FastAPI';
+        document.getElementById('fCommand').value = `python -m uvicorn main:app --host 127.0.0.1 --port ${port} --reload`;
+      } else {
+        document.getElementById('fCategory').value = 'AI前端';
+        document.getElementById('fFramework').value = 'Vite + Vue 3';
+        document.getElementById('fCommand').value = `npm run dev -- --port ${port} --strictPort`;
+      }
+    }
+
+    function envMapToText(obj) {
+      if (!obj || typeof obj !== 'object') return '';
+      return Object.entries(obj)
+        .filter(([k]) => k && k.trim())
+        .map(([k, v]) => `${k}=${v ?? ''}`)
+        .join('\n');
+    }
+
+    function textToEnvMap(text) {
+      const out = {};
+      for (const rawLine of String(text || '').split(/\r?\n/)) {
+        const line = rawLine.trim();
+        if (!line || line.startsWith('#')) continue;
+        const eq = line.indexOf('=');
+        if (eq <= 0) continue;
+        const key = line.slice(0, eq).trim();
+        const val = line.slice(eq + 1).trim();
+        if (key) out[key] = val;
+      }
+      return out;
+    }
+
+    function populateEnvPresetSelect(selectedId = '') {
+      const sel = document.getElementById('fEnvPreset');
+      const presets = state.envPresets || [];
+      sel.innerHTML = `<option value="">跟随系统与全局默认</option>` +
+        presets.map((p) => `<option value="${esc(p.id)}">${esc(p.name)}${p.description ? ' · ' + esc(p.description) : ''}</option>`).join('');
+      sel.value = presets.some((p) => p.id === selectedId) ? selectedId : '';
+    }
+
+    function populateGroupSelect(selectedGroup = '') {
+      const sel = document.getElementById('fGroup');
+      const groups = [...new Set([...(state.groups || []), ...(selectedGroup ? [selectedGroup] : [])])];
+      sel.innerHTML = `<option value="">未分组</option>` +
+        groups.map((g) => `<option value="${esc(g)}">${esc(g)}</option>`).join('');
+      sel.value = selectedGroup || '';
+    }
+
+    function toggleAdvancedFields(forceOpen = null) {
+      const box = document.getElementById('advBox');
+      const label = document.getElementById('advToggleLabel');
+      const isOpen = forceOpen !== null ? forceOpen : !box.classList.contains('open');
+      box.classList.toggle('open', isOpen);
+      label.textContent = (isOpen ? '▾ ' : '▸ ') + '高级配置（URL / 技术栈 / 标签 / 环境预设与环境变量）';
+    }
+
+    async function openAppModal(editId = null) {
+      document.getElementById('editId').value = editId || '';
+      toggleAdvancedFields(false);
+      if (editId) {
+        const app = state.apps.find((a) => a.id === editId);
+        if (!app) return;
+        document.getElementById('appModalTitle').textContent = `编辑应用 · ${app.name}`;
+        document.getElementById('fKind').value = app.kind || 'frontend';
+        document.getElementById('fName').value = app.name || '';
+        document.getElementById('fPort').value = app.port || '';
+        document.getElementById('fCwd').value = app.cwd || '';
+        document.getElementById('fCommand').value = app.command || '';
+        document.getElementById('fUrl').value = app.url || '';
+        document.getElementById('fFramework').value = app.framework || '';
+        document.getElementById('fCategory').value = app.category || '';
+        document.getElementById('fTags').value = (app.tags || []).join(', ');
+        document.getElementById('fDesc').value = app.description || '';
+        document.getElementById('fNotes').value = app.notes || '';
+        populateGroupSelect(app.group || '');
+        populateEnvPresetSelect(app.envPresetId || '');
+        document.getElementById('fEnv').value = envMapToText(app.env || {});
+        const envHints = [];
+        if (app.envPresetId) envHints.push('已选预设');
+        const envCnt = Object.keys(app.env || {}).length;
+        if (envCnt > 0) envHints.push(`${envCnt}项局部Env`);
+        document.getElementById('advToggleHint').textContent = envHints.join(' · ');
+      } else {
+        document.getElementById('appModalTitle').textContent = '新增应用';
+        document.getElementById('fKind').value = 'frontend';
+        const { port } = await api('/api/next-port?kind=frontend').catch(() => ({ port: 3100 }));
+        document.getElementById('fName').value = '';
+        document.getElementById('fPort').value = port;
+        document.getElementById('fCwd').value = '';
+        document.getElementById('fCommand').value = `npm run dev -- --port ${port} --strictPort`;
+        document.getElementById('fUrl').value = `http://localhost:${port}`;
+        document.getElementById('fFramework').value = 'Vite + Vue 3';
+        document.getElementById('fCategory').value = 'AI前端';
+        document.getElementById('fTags').value = '';
+        document.getElementById('fDesc').value = '';
+        document.getElementById('fNotes').value = '';
+        populateGroupSelect(currentGroup !== 'all' && currentGroup !== '__pinned__' && currentGroup !== '__ungrouped__' ? currentGroup : '');
+        populateEnvPresetSelect('');
+        document.getElementById('fEnv').value = '';
+        document.getElementById('advToggleHint').textContent = '';
+      }
+      document.getElementById('appModal').classList.add('open');
+    }
+
+    function syncPortToUrl() {
+      const p = document.getElementById('fPort').value.trim();
+      const urlInput = document.getElementById('fUrl');
+      if (p && /^http:\/\/localhost:\d+$/.test(urlInput.value.trim())) {
+        urlInput.value = `http://localhost:${p}`;
+      }
+    }
+
+    function closeAppModal() {
+      document.getElementById('appModal').classList.remove('open');
+    }
+
+    async function saveAppForm() {
+      const editId = document.getElementById('editId').value;
+      const payload = {
+        kind: document.getElementById('fKind').value,
+        name: document.getElementById('fName').value.trim(),
+        port: Number(document.getElementById('fPort').value),
+        cwd: document.getElementById('fCwd').value.trim(),
+        command: document.getElementById('fCommand').value.trim(),
+        url: document.getElementById('fUrl').value.trim(),
+        framework: document.getElementById('fFramework').value.trim(),
+        category: document.getElementById('fCategory').value.trim(),
+        tags: document.getElementById('fTags').value.trim(),
+        description: document.getElementById('fDesc').value.trim(),
+        group: document.getElementById('fGroup').value.trim(),
+        notes: document.getElementById('fNotes').value.trim(),
+        envPresetId: document.getElementById('fEnvPreset').value,
+        env: textToEnvMap(document.getElementById('fEnv').value),
+      };
+      try {
+        if (editId) {
+          await api(`/api/apps/${encodeURIComponent(editId)}`, { method: 'PUT', body: JSON.stringify(payload) });
+          showToast('已更新应用配置');
+        } else {
+          await api('/api/apps', { method: 'POST', body: JSON.stringify(payload) });
+          showToast('已新增应用');
+        }
+        closeAppModal();
+        loadStatus(true);
+      } catch (err) {
+        showToast('保存失败: ' + err.message);
+      }
+    }
+
+    async function deleteApp(id, name) {
+      if (!confirm(`确定从控制面板移除「${name}」吗？（不会删除本地代码文件）`)) return;
+      try {
+        await api(`/api/apps/${encodeURIComponent(id)}`, { method: 'DELETE' });
+        showToast(`已移除 ${name}`);
+        loadStatus(true);
+      } catch (err) {
+        showToast('删除失败: ' + err.message);
+      }
+    }
+
+    async function openScanModal() {
+      document.getElementById('scanModal').classList.add('open');
+      document.getElementById('scanBody').innerHTML = '正在扫描已配置的工作区目录...';
+      document.getElementById('btnImportScan').style.display = 'none';
+      try {
+        const { discovered } = await api('/api/scan', { method: 'POST' });
+        scannedCandidates = discovered || [];
+        if (scannedCandidates.length === 0) {
+          document.getElementById('scanBody').innerHTML = '<div style="color:var(--green)">✓ 当前工作区所有前端项目均已登记，没有未管理的新项目。</div>';
+          return;
+        }
+        document.getElementById('btnImportScan').style.display = 'inline-flex';
+        document.getElementById('scanBody').innerHTML = scannedCandidates.map((item, i) => `
+          <label class="scan-item">
+            <input type="checkbox" class="scan-check" data-idx="${i}" checked style="margin-top:4px" />
+            <div>
+              <div><b>${esc(item.name)}</b> <span class="chip">建议端口 :${item.port}</span> <span class="chip">${esc(item.framework)}</span></div>
+              <div style="font-size:12px;color:var(--muted);margin-top:2px">${esc(item.cwd)}</div>
+              <div style="font-size:11px;font-family:Consolas,monospace;color:#42526e;margin-top:2px">${esc(item.command)}</div>
+            </div>
+          </label>
+        `).join('');
+      } catch (err) {
+        document.getElementById('scanBody').innerHTML = `<div class="alert-box">扫描失败: ${esc(err.message)}</div>`;
+      }
+    }
+
+    function closeScanModal() {
+      document.getElementById('scanModal').classList.remove('open');
+    }
+
+    async function importScanned() {
+      const checks = [...document.querySelectorAll('.scan-check:checked')];
+      const apps = checks.map((c) => scannedCandidates[Number(c.dataset.idx)]).filter(Boolean);
+      if (apps.length === 0) return showToast('请至少选择一个项目');
+      try {
+        const { added } = await api('/api/scan/import', { method: 'POST', body: JSON.stringify({ apps }) });
+        showToast(`成功导入 ${added.length} 个项目`);
+        closeScanModal();
+        loadStatus(true);
+      } catch (err) {
+        showToast('导入失败: ' + err.message);
+      }
+    }
+
+    let editingPresets = [];
+
+    function switchSettingsTab(paneId) {
+      document.querySelectorAll('.settings-tab').forEach((t) => {
+        t.classList.toggle('active', t.dataset.pane === paneId);
+      });
+      document.querySelectorAll('.settings-pane').forEach((p) => {
+        p.classList.toggle('active', p.id === paneId);
+      });
+    }
+
+    function syncPresetsFromDom() {
+      const cards = [...document.querySelectorAll('#presetList .preset-card')];
+      editingPresets = cards.map((card, i) => ({
+        id: card.dataset.id || `preset-${Date.now()}-${i}`,
+        name: card.querySelector('.p-name').value.trim(),
+        description: card.querySelector('.p-desc').value.trim(),
+        env: textToEnvMap(card.querySelector('.p-env').value),
+      }));
+    }
+
+    function renderPresetList() {
+      const wrap = document.getElementById('presetList');
+      if (!editingPresets.length) {
+        wrap.innerHTML = `<div style="font-size:12px;color:var(--muted);padding:10px;border:1px dashed var(--border);border-radius:8px;text-align:center">暂无环境预设。若所有项目直接使用本机默认环境，无需配置；需要多版本 JDK/Python 时可点击上方按钮添加。</div>`;
+        return;
+      }
+      wrap.innerHTML = editingPresets.map((p, idx) => `
+        <div class="preset-card" data-id="${esc(p.id)}">
+          <div class="preset-card-head">
+            <input class="p-name" style="width:150px;font-weight:600" placeholder="预设名称（如 JDK 8）" value="${esc(p.name)}" />
+            <input class="p-desc" style="flex:1" placeholder="简短说明（如 老 Spring Boot 项目）" value="${esc(p.description || '')}" />
+            <button type="button" class="btn btn-sm btn-danger" onclick="removePreset(${idx})">删除</button>
+          </div>
+          <textarea class="p-env" rows="2" style="width:100%;font-family:Consolas,monospace;font-size:12px;padding:7px 9px;border:1px solid var(--border);border-radius:6px" placeholder="每行 KEY=VALUE，例如 JAVA_HOME=C:\\Java\\jdk1.8.0_361">${esc(envMapToText(p.env || {}))}</textarea>
+        </div>
+      `).join('');
+    }
+
+    function addPresetTemplate(type) {
+      syncPresetsFromDom();
+      const uid = 'preset-' + Date.now().toString(36);
+      if (type === 'jdk8') {
+        editingPresets.push({
+          id: uid,
+          name: 'JDK 8',
+          description: '传统 Java 8 / Spring Boot 2.x',
+          env: { JAVA_HOME: 'C:\\Program Files\\Java\\jdk1.8.0_361' },
+        });
+      } else if (type === 'jdk17') {
+        editingPresets.push({
+          id: uid,
+          name: 'JDK 17',
+          description: 'Spring Boot 3.x / 现代 Java',
+          env: { JAVA_HOME: 'C:\\Program Files\\Java\\jdk-17' },
+        });
+      } else {
+        editingPresets.push({ id: uid, name: '自定义环境', description: '', env: {} });
+      }
+      renderPresetList();
+    }
+
+    function removePreset(idx) {
+      syncPresetsFromDom();
+      editingPresets.splice(idx, 1);
+      renderPresetList();
+    }
+
+    function renderSystemEnv(sys) {
+      const grid = document.getElementById('sysEnvGrid');
+      if (!sys) {
+        grid.innerHTML = '<div style="color:var(--muted)">暂未获取到系统环境</div>';
+        return;
+      }
+      const items = [
+        ['Node.js', sys.tools?.node],
+        ['Java', sys.tools?.java],
+        ['Maven', sys.tools?.maven],
+        ['Python', sys.tools?.python],
+        ['JAVA_HOME', sys.vars?.JAVA_HOME],
+        ['MAVEN_HOME', sys.vars?.MAVEN_HOME],
+      ];
+      grid.innerHTML = items.map(([label, val]) => `
+        <div class="sys-env-item" title="${esc(val || '未配置')}">
+          <span class="sys-dot ${val ? 'ok' : 'miss'}"></span>
+          <b>${label}:</b>
+          <span style="color:${val ? 'var(--text)' : 'var(--muted)'};overflow:hidden;text-overflow:ellipsis">${esc(val || '未检测到')}</span>
+        </div>
+      `).join('');
+    }
+
+    async function openSettingsModal(defaultPane = 'paneScan') {
+      try {
+        const cfg = await api('/api/settings');
+        document.getElementById('sRoots').value = (cfg.scanRoots || []).join('\n');
+        document.getElementById('sAutoEnabled').checked = cfg.autoScan?.enabled === true;
+        document.getElementById('sAutoImport').checked = cfg.autoScan?.autoImport !== false;
+        document.getElementById('sInterval').value = cfg.autoScan?.intervalSeconds || 60;
+        document.getElementById('sPortStart').value = cfg.portRange?.start || 3100;
+        document.getElementById('sPortEnd').value = cfg.portRange?.end || 3299;
+        document.getElementById('sBackendPortStart').value = cfg.backendPortRange?.start || 8100;
+        document.getElementById('sBackendPortEnd').value = cfg.backendPortRange?.end || 8299;
+        document.getElementById('sGroups').value = (cfg.groups || []).join('\n');
+        document.getElementById('sGlobalEnv').value = envMapToText(cfg.globalEnv || {});
+        editingPresets = (cfg.envPresets || []).map((p) => ({ ...p, env: { ...(p.env || {}) } }));
+        renderSystemEnv(cfg.systemEnv);
+        renderPresetList();
+        switchSettingsTab(defaultPane);
+        document.getElementById('settingsModal').classList.add('open');
+      } catch (err) {
+        showToast('读取设置失败: ' + err.message);
+      }
+    }
+
+    function closeSettingsModal() {
+      document.getElementById('settingsModal').classList.remove('open');
+    }
+
+    async function saveSettings() {
+      syncPresetsFromDom();
+      const scanRoots = document.getElementById('sRoots').value
+        .split(/\r?\n/)
+        .map((s) => s.trim())
+        .filter(Boolean);
+      const payload = {
+        scanRoots,
+        autoScan: {
+          enabled: document.getElementById('sAutoEnabled').checked,
+          autoImport: document.getElementById('sAutoImport').checked,
+          intervalSeconds: Math.max(15, Number(document.getElementById('sInterval').value) || 60),
+        },
+        portRange: {
+          start: Number(document.getElementById('sPortStart').value) || 3100,
+          end: Number(document.getElementById('sPortEnd').value) || 3299,
+        },
+        backendPortRange: {
+          start: Number(document.getElementById('sBackendPortStart').value) || 8100,
+          end: Number(document.getElementById('sBackendPortEnd').value) || 8299,
+        },
+        groups: document.getElementById('sGroups').value.split(/\r?\n/).map((s) => s.trim()).filter(Boolean),
+        globalEnv: textToEnvMap(document.getElementById('sGlobalEnv').value),
+        envPresets: editingPresets.filter((p) => p.name),
+      };
+      try {
+        await api('/api/settings', { method: 'PUT', body: JSON.stringify(payload) });
+        showToast('系统设置已保存');
+        closeSettingsModal();
+        loadStatus(true);
+      } catch (err) {
+        showToast('保存设置失败: ' + err.message);
+      }
+    }
+
+    loadStatus(true);
+    setInterval(() => loadStatus(false), 5000);
+  </script>
+</body>
+</html>

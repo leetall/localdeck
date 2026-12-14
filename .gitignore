@@ -1,0 +1,18 @@
+# Personal local registry & browser profiles
+registry.json
+.app-profile/
+.app-profile-chrome/
+
+# Build & release artifacts
+release/
+dist/
+*.exe
+*.zip
+*.log
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+node_modules/

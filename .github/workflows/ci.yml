@@ -1,0 +1,49 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        node-version: [18, 20, 22]
+
+    runs-on: ${{ matrix.os }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js ${{ matrix.node-version }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+
+      - name: Syntax check
+        run: npm run check
+
+      - name: CLI version check
+        run: node bin/localdeck.js --version
+
+      - name: Smoke test server API
+        shell: bash
+        run: |
+          export LOCALDECK_HOME="$(mktemp -d)"
+          export LOCALDECK_PORT=3199
+          node server.js &
+          SERVER_PID=$!
+          for i in $(seq 1 20); do
+            if curl -sf http://127.0.0.1:3199/api/status > /dev/null; then
+              echo "Server responded OK"
+              kill $SERVER_PID || true
+              exit 0
+            fi
+            sleep 0.3
+          done
+          kill $SERVER_PID || true
+          echo "Server failed to respond"
+          exit 1

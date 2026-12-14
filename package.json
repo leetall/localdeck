@@ -1,0 +1,54 @@
+{
+  "name": "localdeck",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Zero-dependency local app & port manager for the Vibe Coding era. Auto-scan frontend & backend projects, prevent port conflicts, and manage processes from a sleek Web UI or CLI.",
+  "keywords": [
+    "vibe-coding",
+    "developer-tools",
+    "port-manager",
+    "localhost",
+    "dev-server",
+    "process-manager",
+    "zero-dependency",
+    "dashboard",
+    "frontend",
+    "backend",
+    "cli"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/leetall/localdeck.git"
+  },
+  "homepage": "https://github.com/leetall/localdeck#readme",
+  "bugs": {
+    "url": "https://github.com/leetall/localdeck/issues"
+  },
+  "bin": {
+    "localdeck": "./bin/localdeck.js"
+  },
+  "files": [
+    "bin/",
+    "lib/",
+    "public/",
+    "scripts/",
+    "assets/",
+    "server.js",
+    "start.js",
+    "cli.js",
+    "registry.example.json",
+    "README.md",
+    "README_CN.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "start": "node start.js",
+    "serve": "node server.js",
+    "cli": "node cli.js",
+    "check": "node --check bin/localdeck.js && node --check server.js && node --check start.js && node --check cli.js && node --check lib/registry.js && node --check lib/ports.js && node --check lib/process-manager.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
