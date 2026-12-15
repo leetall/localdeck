@@ -25,7 +25,125 @@
       --blue-bg: #deebff;
       --radius: 10px;
       --shadow: 0 1px 3px rgba(9, 30, 66, 0.08), 0 1px 2px rgba(9, 30, 66, 0.04);
+      --surface-subtle: #f4f5f7;
+      --surface-hover: #f4f5f7;
+      --border-strong: #c1c7d0;
     }
+    [data-theme="dark"] {
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --primary-soft: rgba(59, 130, 246, 0.16);
+      --bg: #0b1120;
+      --card: #111827;
+      --border: #1f2937;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --green: #10b981;
+      --green-bg: rgba(16, 185, 129, 0.16);
+      --amber: #f59e0b;
+      --amber-bg: rgba(245, 158, 11, 0.16);
+      --red: #f87171;
+      --red-bg: rgba(248, 113, 113, 0.14);
+      --blue: #60a5fa;
+      --blue-bg: rgba(59, 130, 246, 0.18);
+      --shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+      --surface-subtle: #1e293b;
+      --surface-hover: #1e293b;
+      --border-strong: #334155;
+    }
+    [data-theme="dark"] .topbar,
+    [data-theme="dark"] .modal,
+    [data-theme="dark"] .drawer {
+      background: #0f172a;
+      border-color: var(--border);
+    }
+    [data-theme="dark"] .btn,
+    [data-theme="dark"] .group-pill,
+    [data-theme="dark"] .tab,
+    [data-theme="dark"] .search-box input,
+    [data-theme="dark"] input,
+    [data-theme="dark"] select,
+    [data-theme="dark"] textarea {
+      background: #111827;
+      color: var(--text);
+      border-color: var(--border);
+    }
+    [data-theme="dark"] .settings-tabs,
+    [data-theme="dark"] .sys-env-box,
+    [data-theme="dark"] .preset-card,
+    [data-theme="dark"] .hint-box,
+    [data-theme="dark"] .adv-box {
+      background: #111827;
+      color: var(--text);
+      border-color: var(--border);
+    }
+    [data-theme="dark"] .card.conflict {
+      border-color: rgba(248, 113, 113, 0.55);
+      background: rgba(248, 113, 113, 0.08);
+    }
+    [data-theme="dark"] .btn:hover,
+    [data-theme="dark"] .group-pill:hover {
+      background: #1e293b;
+      border-color: var(--border-strong);
+    }
+    [data-theme="dark"] .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    [data-theme="dark"] .btn-primary:hover {
+      background: var(--primary-hover);
+      border-color: var(--primary-hover);
+    }
+    [data-theme="dark"] .btn-success {
+      background: #059669;
+      border-color: #059669;
+      color: #fff;
+    }
+    [data-theme="dark"] .btn-success:hover { background: #047857; }
+    [data-theme="dark"] .btn-danger {
+      background: rgba(248, 113, 113, 0.08);
+      border-color: rgba(248, 113, 113, 0.35);
+      color: #fca5a5;
+    }
+    [data-theme="dark"] .btn-danger:hover { background: rgba(248, 113, 113, 0.18); }
+    [data-theme="dark"] .group-pill.active,
+    [data-theme="dark"] .tab.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    [data-theme="dark"] .chip,
+    [data-theme="dark"] .path-line,
+    [data-theme="dark"] .adv-toggle {
+      background: #1e293b;
+      color: #cbd5e1;
+      border-color: var(--border);
+    }
+    [data-theme="dark"] .port-badge {
+      background: rgba(59, 130, 246, 0.16);
+      color: #93c5fd;
+      border-color: rgba(59, 130, 246, 0.3);
+    }
+    [data-theme="dark"] .status-stopped {
+      background: #1e293b;
+      color: #94a3b8;
+    }
+    [data-theme="dark"] .alert-box {
+      background: rgba(248, 113, 113, 0.1);
+      border-color: rgba(248, 113, 113, 0.3);
+      color: #fca5a5;
+    }
+    [data-theme="dark"] .empty {
+      background: var(--card);
+      border-color: var(--border);
+    }
+    .radar-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .radar-table th, .radar-table td { padding: 9px 10px; border-bottom: 1px solid var(--border); text-align: left; }
+    .radar-table th { font-size: 12px; color: var(--muted); font-weight: 600; background: var(--surface-subtle); position: sticky; top: 0; }
+    .radar-port { font-family: Consolas, Menlo, monospace; font-weight: 700; color: var(--primary); }
+    .radar-pid { font-family: Consolas, Menlo, monospace; color: var(--muted); font-size: 12px; }
+    .icon-btn { padding: 7px 10px; min-width: 36px; justify-content: center; }
     * { box-sizing: border-box; }
     body {
       margin: 0;
@@ -161,7 +279,8 @@
       border: 1px solid var(--border);
       border-radius: 6px;
       font-size: 13px;
-      background: #fff;
+      background: var(--card);
+      color: var(--text);
       outline: none;
     }
     .search-box input:focus { border-color: var(--primary); box-shadow: 0 0 0 2px var(--primary-soft); }
@@ -493,10 +612,13 @@
         </div>
       </div>
       <div class="actions">
-        <button class="btn" onclick="openSettingsModal()">⚙ 系统设置</button>
-        <button class="btn" onclick="openScanModal()">🔍 立即扫描</button>
-        <button class="btn btn-primary" onclick="openAppModal()">＋ 新增应用</button>
-        <button class="btn" onclick="loadStatus(true)">↻ 刷新</button>
+        <button class="btn" id="btnPortRadar" onclick="openPortRadar()">📡 端口雷达</button>
+        <button class="btn" id="btnSettings" onclick="openSettingsModal()">⚙ 系统设置</button>
+        <button class="btn" id="btnScan" onclick="openScanModal()">🔍 立即扫描</button>
+        <button class="btn btn-primary" id="btnAddApp" onclick="openAppModal()">＋ 新增应用</button>
+        <button class="btn" id="btnRefresh" onclick="loadStatus(true)">↻ 刷新</button>
+        <button class="btn icon-btn" id="btnLang" onclick="toggleLang()" title="Switch Language">EN</button>
+        <button class="btn icon-btn" id="btnTheme" onclick="toggleTheme()" title="Toggle Dark Mode">🌙</button>
       </div>
     </div>
   </header>
@@ -504,23 +626,23 @@
   <main class="container">
     <div id="pendingBanner" class="alert-box" style="display:none;margin-bottom:14px;background:var(--primary-soft);border-color:#b3d4ff;color:var(--primary);display:none;align-items:center;justify-content:space-between;gap:12px;">
       <span id="pendingBannerText"></span>
-      <button class="btn btn-sm btn-primary" onclick="openScanModal()">查看并导入</button>
+      <button class="btn btn-sm btn-primary" id="btnPendingImport" onclick="openScanModal()">查看并导入</button>
     </div>
     <section class="stats">
       <div class="stat-card">
-        <div class="stat-label">已登记应用</div>
+        <div class="stat-label" id="lblStatTotal">已登记应用</div>
         <div class="stat-value"><span id="statTotal">0</span><span class="stat-hint" id="statRange">端口池 3100-3299</span></div>
       </div>
       <div class="stat-card">
-        <div class="stat-label">运行中</div>
-        <div class="stat-value" style="color: var(--green)"><span id="statRunning">0</span><span class="stat-hint">可立即访问</span></div>
+        <div class="stat-label" id="lblStatRunning">运行中</div>
+        <div class="stat-value" style="color: var(--green)"><span id="statRunning">0</span><span class="stat-hint" id="hintStatRunning">可立即访问</span></div>
       </div>
       <div class="stat-card">
-        <div class="stat-label">未启动</div>
-        <div class="stat-value" style="color: var(--muted)"><span id="statStopped">0</span><span class="stat-hint">一键拉起</span></div>
+        <div class="stat-label" id="lblStatStopped">未启动</div>
+        <div class="stat-value" style="color: var(--muted)"><span id="statStopped">0</span><span class="stat-hint" id="hintStatStopped">一键拉起</span></div>
       </div>
       <div class="stat-card">
-        <div class="stat-label">端口冲突 / 异常</div>
+        <div class="stat-label" id="lblStatConflicts">端口冲突 / 异常</div>
         <div class="stat-value" id="statConflictsWrap"><span id="statConflicts">0</span><span class="stat-hint" id="statNextPort">下个可用端口: -</span></div>
       </div>
     </section>
@@ -534,19 +656,19 @@
       <div class="search-box">
         <input id="searchInput" type="text" placeholder="搜索应用名、端口（如 3101）、技术栈、标签或路径..." oninput="renderApps()" />
       </div>
-      <select id="kindFilter" onchange="renderApps(true)" style="padding:8px 10px;border:1px solid var(--border);border-radius:6px;font-size:13px;background:#fff;color:var(--text);">
-        <option value="">前端 + 后端</option>
-        <option value="frontend">仅前端</option>
-        <option value="backend">仅后端</option>
+      <select id="kindFilter" onchange="renderApps(true)" style="padding:8px 10px;border:1px solid var(--border);border-radius:6px;font-size:13px;">
+        <option value="" id="optKindAll">前端 + 后端</option>
+        <option value="frontend" id="optKindFe">仅前端</option>
+        <option value="backend" id="optKindBe">仅后端</option>
       </select>
-      <select id="rootFilter" onchange="renderApps(true)" style="padding:8px 10px;border:1px solid var(--border);border-radius:6px;font-size:13px;background:#fff;color:var(--text);">
+      <select id="rootFilter" onchange="renderApps(true)" style="padding:8px 10px;border:1px solid var(--border);border-radius:6px;font-size:13px;">
         <option value="">全部来源目录</option>
       </select>
       <div class="filter-tabs" id="filterTabs">
-        <button class="tab active" data-filter="all" onclick="setFilter('all')">全部</button>
-        <button class="tab" data-filter="running" onclick="setFilter('running')">运行中</button>
-        <button class="tab" data-filter="stopped" onclick="setFilter('stopped')">未启动</button>
-        <button class="tab" data-filter="conflict" onclick="setFilter('conflict')">端口冲突</button>
+        <button class="tab active" data-filter="all" id="tabAll" onclick="setFilter('all')">全部</button>
+        <button class="tab" data-filter="running" id="tabRunning" onclick="setFilter('running')">运行中</button>
+        <button class="tab" data-filter="stopped" id="tabStopped" onclick="setFilter('stopped')">未启动</button>
+        <button class="tab" data-filter="conflict" id="tabConflict" onclick="setFilter('conflict')">端口冲突</button>
       </div>
     </section>
 
@@ -582,7 +704,7 @@
           </div>
           <div class="field">
             <label>服务类型</label>
-            <select id="fKind" onchange="onKindChange()" style="padding:8px 10px;border:1px solid var(--border);border-radius:6px;font-size:13px;background:#fff;">
+            <select id="fKind" onchange="onKindChange()" style="padding:8px 10px;border:1px solid var(--border);border-radius:6px;font-size:13px;background:var(--card);color:var(--text);">
               <option value="frontend">前端应用（端口池 3100-3299）</option>
               <option value="backend">后端服务（端口池 8100-8299）</option>
             </select>
@@ -595,7 +717,7 @@
           </div>
           <div class="field">
             <label>所属业务分组</label>
-            <select id="fGroup" style="padding:8px 10px;border:1px solid var(--border);border-radius:6px;font-size:13px;background:#fff;">
+            <select id="fGroup" style="padding:8px 10px;border:1px solid var(--border);border-radius:6px;font-size:13px;background:var(--card);color:var(--text);">
               <option value="">未分组</option>
             </select>
           </div>
@@ -631,7 +753,7 @@
           <div class="field-row">
             <div class="field">
               <label>环境预设（局部选择，覆盖全局）</label>
-              <select id="fEnvPreset" style="padding:8px 10px;border:1px solid var(--border);border-radius:6px;font-size:13px;background:#fff;">
+              <select id="fEnvPreset" style="padding:8px 10px;border:1px solid var(--border);border-radius:6px;font-size:13px;background:var(--card);color:var(--text);">
                 <option value="">跟随系统与全局默认</option>
               </select>
             </div>
@@ -777,6 +899,44 @@
     </div>
   </div>
 
+  <!-- Port Radar Modal -->
+  <div id="radarModal" class="modal-backdrop" onclick="if(event.target===this) closePortRadar()">
+    <div class="modal" style="max-width:760px">
+      <div class="modal-head">
+        <h3 id="radarTitle">📡 全局端口雷达</h3>
+        <button class="btn btn-sm" onclick="closePortRadar()">✕</button>
+      </div>
+      <div class="modal-body" style="padding:14px 20px">
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px">
+          <input id="radarSearch" type="text" style="flex:1;min-width:180px;padding:7px 10px;border:1px solid var(--border);border-radius:6px;font-size:13px" placeholder="搜索端口、PID、进程名或应用名..." oninput="renderPortRadar()" />
+          <label style="display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted);cursor:pointer">
+            <input type="checkbox" id="radarDevOnly" checked onchange="renderPortRadar()" />
+            <span id="radarDevOnlyLbl">仅看开发端口</span>
+          </label>
+          <button class="btn btn-sm" id="radarRefreshBtn" onclick="loadPortRadar()">↻ 刷新</button>
+        </div>
+        <div id="radarSummary" style="font-size:12px;color:var(--muted);margin-bottom:8px"></div>
+        <div style="max-height:420px;overflow:auto;border:1px solid var(--border);border-radius:8px">
+          <table class="radar-table">
+            <thead>
+              <tr>
+                <th id="radarThPort">端口</th>
+                <th id="radarThPid">PID</th>
+                <th id="radarThProc">进程</th>
+                <th id="radarThApp">归属应用</th>
+                <th id="radarThAct" style="text-align:right">操作</th>
+              </tr>
+            </thead>
+            <tbody id="radarBody"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn" id="radarCloseBtn" onclick="closePortRadar()">关闭</button>
+      </div>
+    </div>
+  </div>
+
   <div id="toast" class="toast"></div>
 
   <script>
@@ -788,6 +948,314 @@
     let scannedCandidates = [];
     let lastRenderSig = '';
     let firstRunPrompted = false;
+    let radarData = { total: 0, devCount: 0, ports: [] };
+
+    const I18N = {
+      zh: {
+        docTitle: 'LocalDeck · 本地前后端应用与端口控制台',
+        btnPortRadar: '📡 端口雷达',
+        btnSettings: '⚙ 系统设置',
+        btnScan: '🔍 立即扫描',
+        btnAddApp: '＋ 新增应用',
+        btnRefresh: '↻ 刷新',
+        btnPendingImport: '查看并导入',
+        statTotal: '已登记应用',
+        statRunning: '运行中',
+        statStopped: '未启动',
+        statConflicts: '端口冲突 / 异常',
+        hintRunning: '可立即访问',
+        hintStopped: '一键拉起',
+        portPool: '端口池',
+        nextPort: '下个可用端口',
+        portFull: '端口池已满',
+        autoOn: '自动扫描已开启（每 {sec}s{imp}）',
+        autoImp: ' · 自动导入',
+        autoOff: '自动扫描已关闭',
+        subInfo: '面板 :{port} · 已分配 {used}/{total} 端口 · {auto}',
+        pendingBanner: '🔍 后台自动扫描发现 {n} 个未登记的新项目',
+        searchPlaceholder: '搜索应用名、端口（如 3101）、技术栈、标签或路径...',
+        kindAll: '前端 + 后端',
+        kindFe: '仅前端',
+        kindBe: '仅后端',
+        allRoots: '全部来源目录',
+        tabAll: '全部',
+        tabRunning: '运行中',
+        tabStopped: '未启动',
+        tabConflict: '端口冲突',
+        grpAll: '全部',
+        grpPinned: '★ 常用置顶',
+        grpUngrouped: '未分组',
+        grpManage: '＋ 管理分组',
+        grpStart: '▶ 启动本组',
+        grpStop: '■ 停止本组',
+        stDup: '登记端口重复',
+        stRunning: '运行中',
+        stExternal: '外部运行中',
+        stStarting: '启动中...',
+        stConflict: '端口被占用',
+        stStopped: '未启动',
+        emptyApps: '没有匹配的应用。你可以点击右上角“立即扫描”或“新增应用”。',
+        badgeBackend: '后端',
+        badgeFrontend: '前端',
+        uncategorized: '未分类',
+        addDesc: '点击添加项目简介...',
+        btnStart: '▶ 启动',
+        btnStop: '■ 停止',
+        btnRestart: '↻ 重启',
+        btnFreePort: '释放端口',
+        btnOpen: '↗ 打开',
+        btnLogs: '日志',
+        btnFolder: '目录',
+        btnEdit: '编辑',
+        btnDelete: '删除',
+        alertDup: '⚠️ 端口 <b>{port}</b> 在注册表中与 [{ids}] 重复，请点击编辑修改端口。',
+        alertConflict: '⚠️ 端口 <b>{port}</b> 正被其他进程占用：PID {pid} ({proc})',
+        alertMissing: '⚠️ 项目目录不存在，请检查路径是否移动或删除。',
+        radarTitle: '📡 全局端口雷达（实时监听 TCP 端口）',
+        radarSearch: '搜索端口、PID、进程名或应用名...',
+        radarDevOnly: '仅看常用开发端口',
+        radarThPort: '端口',
+        radarThPid: 'PID',
+        radarThProc: '进程',
+        radarThApp: '归属应用',
+        radarThAct: '操作',
+        radarClose: '关闭',
+        radarSummary: '共检测到 {total} 个监听端口（其中 {dev} 个开发端口），当前显示 {shown} 个',
+        radarEmpty: '当前没有符合条件的监听端口',
+        radarSelf: 'LocalDeck 自身',
+        radarUnregistered: '外部 / 未登记进程',
+        radarKill: '终止释放',
+        radarKillConfirm: '确定要终止进程 PID {pid} ({proc}) 并释放端口 :{port} 吗？',
+        radarKilled: '已释放端口 :{port} (PID {pid})',
+      },
+      en: {
+        docTitle: 'LocalDeck · Zero-Dependency Local App & Port Manager',
+        btnPortRadar: '📡 Port Radar',
+        btnSettings: '⚙ Settings',
+        btnScan: '🔍 Scan',
+        btnAddApp: '＋ Add App',
+        btnRefresh: '↻ Refresh',
+        btnPendingImport: 'Review & Import',
+        statTotal: 'Registered Apps',
+        statRunning: 'Running',
+        statStopped: 'Stopped',
+        statConflicts: 'Conflicts / Issues',
+        hintRunning: 'Ready to open',
+        hintStopped: 'One-click launch',
+        portPool: 'Pool',
+        nextPort: 'Next free port',
+        portFull: 'Port pool full',
+        autoOn: 'Auto-scan ON ({sec}s{imp})',
+        autoImp: ' · auto-import',
+        autoOff: 'Auto-scan OFF',
+        subInfo: 'Deck :{port} · {used}/{total} ports allocated · {auto}',
+        pendingBanner: '🔍 Auto-scan discovered {n} unregistered project(s)',
+        searchPlaceholder: 'Search by name, port (e.g. 3101), framework, tag, or path...',
+        kindAll: 'Frontend + Backend',
+        kindFe: 'Frontend only',
+        kindBe: 'Backend only',
+        allRoots: 'All Workspaces',
+        tabAll: 'All',
+        tabRunning: 'Running',
+        tabStopped: 'Stopped',
+        tabConflict: 'Conflicts',
+        grpAll: 'All',
+        grpPinned: '★ Pinned',
+        grpUngrouped: 'Ungrouped',
+        grpManage: '＋ Groups',
+        grpStart: '▶ Start Group',
+        grpStop: '■ Stop Group',
+        stDup: 'Duplicate Port',
+        stRunning: 'Running',
+        stExternal: 'External',
+        stStarting: 'Starting...',
+        stConflict: 'Port Conflict',
+        stStopped: 'Stopped',
+        emptyApps: 'No matching apps. Click "Scan" or "Add App" to get started.',
+        badgeBackend: 'Backend',
+        badgeFrontend: 'Frontend',
+        uncategorized: 'General',
+        addDesc: 'Click to add description...',
+        btnStart: '▶ Start',
+        btnStop: '■ Stop',
+        btnRestart: '↻ Restart',
+        btnFreePort: 'Kill Port',
+        btnOpen: '↗ Open',
+        btnLogs: 'Logs',
+        btnFolder: 'Folder',
+        btnEdit: 'Edit',
+        btnDelete: 'Delete',
+        alertDup: '⚠️ Port <b>{port}</b> is duplicated with [{ids}] in registry.',
+        alertConflict: '⚠️ Port <b>{port}</b> is occupied by PID {pid} ({proc}).',
+        alertMissing: '⚠️ Directory not found. Check if the folder was moved or deleted.',
+        radarTitle: '📡 Global Port Radar (Live TCP Listeners)',
+        radarSearch: 'Filter by port, PID, process, or app name...',
+        radarDevOnly: 'Dev ports only',
+        radarThPort: 'Port',
+        radarThPid: 'PID',
+        radarThProc: 'Process',
+        radarThApp: 'Owner / App',
+        radarThAct: 'Action',
+        radarClose: 'Close',
+        radarSummary: 'Found {total} listening ports ({dev} dev ports), showing {shown}',
+        radarEmpty: 'No listening ports match your filter',
+        radarSelf: 'LocalDeck (Self)',
+        radarUnregistered: 'External / Unregistered',
+        radarKill: 'Kill Process',
+        radarKillConfirm: 'Terminate PID {pid} ({proc}) and release port :{port}?',
+        radarKilled: 'Released port :{port} (PID {pid})',
+      }
+    };
+
+    const urlParams = new URLSearchParams(location.search);
+    let currentLang = urlParams.get('lang') || localStorage.getItem('localdeck_lang') || ((navigator.language || '').toLowerCase().startsWith('zh') ? 'zh' : 'en');
+    if (currentLang !== 'zh' && currentLang !== 'en') currentLang = 'en';
+    let currentTheme = urlParams.get('theme') || localStorage.getItem('localdeck_theme') || (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+
+    function t(key, vars = {}) {
+      let s = (I18N[currentLang] && I18N[currentLang][key]) || I18N.zh[key] || key;
+      for (const [k, v] of Object.entries(vars)) {
+        s = s.replaceAll(`{${k}}`, String(v));
+      }
+      return s;
+    }
+
+    function applyTheme() {
+      document.documentElement.setAttribute('data-theme', currentTheme);
+      const btn = document.getElementById('btnTheme');
+      if (btn) btn.textContent = currentTheme === 'dark' ? '☀️' : '🌙';
+    }
+
+    function toggleTheme() {
+      currentTheme = currentTheme === 'dark' ? 'light' : 'dark';
+      localStorage.setItem('localdeck_theme', currentTheme);
+      applyTheme();
+    }
+
+    function applyLang() {
+      document.title = t('docTitle');
+      document.documentElement.lang = currentLang === 'zh' ? 'zh-CN' : 'en';
+      const setTxt = (id, key) => { const el = document.getElementById(id); if (el) el.textContent = t(key); };
+      setTxt('btnPortRadar', 'btnPortRadar');
+      setTxt('btnSettings', 'btnSettings');
+      setTxt('btnScan', 'btnScan');
+      setTxt('btnAddApp', 'btnAddApp');
+      setTxt('btnRefresh', 'btnRefresh');
+      setTxt('btnPendingImport', 'btnPendingImport');
+      setTxt('lblStatTotal', 'statTotal');
+      setTxt('lblStatRunning', 'statRunning');
+      setTxt('lblStatStopped', 'statStopped');
+      setTxt('lblStatConflicts', 'statConflicts');
+      setTxt('hintStatRunning', 'hintRunning');
+      setTxt('hintStatStopped', 'hintStopped');
+      setTxt('optKindAll', 'kindAll');
+      setTxt('optKindFe', 'kindFe');
+      setTxt('optKindBe', 'kindBe');
+      setTxt('tabAll', 'tabAll');
+      setTxt('tabRunning', 'tabRunning');
+      setTxt('tabStopped', 'tabStopped');
+      setTxt('tabConflict', 'tabConflict');
+      setTxt('radarTitle', 'radarTitle');
+      setTxt('radarDevOnlyLbl', 'radarDevOnly');
+      setTxt('radarRefreshBtn', 'btnRefresh');
+      setTxt('radarThPort', 'radarThPort');
+      setTxt('radarThPid', 'radarThPid');
+      setTxt('radarThProc', 'radarThProc');
+      setTxt('radarThApp', 'radarThApp');
+      setTxt('radarThAct', 'radarThAct');
+      setTxt('radarCloseBtn', 'radarClose');
+      const si = document.getElementById('searchInput');
+      if (si) si.placeholder = t('searchPlaceholder');
+      const rs = document.getElementById('radarSearch');
+      if (rs) rs.placeholder = t('radarSearch');
+      const bl = document.getElementById('btnLang');
+      if (bl) bl.textContent = currentLang === 'zh' ? 'EN' : '中';
+      if (state.summary && Object.keys(state.summary).length > 0) {
+        renderSummary();
+        renderApps(true);
+      }
+      if (document.getElementById('radarModal')?.classList.contains('open')) {
+        renderPortRadar();
+      }
+    }
+
+    function toggleLang() {
+      currentLang = currentLang === 'zh' ? 'en' : 'zh';
+      localStorage.setItem('localdeck_lang', currentLang);
+      applyLang();
+    }
+
+    async function openPortRadar() {
+      document.getElementById('radarModal').classList.add('open');
+      await loadPortRadar();
+    }
+    function closePortRadar() {
+      document.getElementById('radarModal').classList.remove('open');
+    }
+    async function loadPortRadar() {
+      const body = document.getElementById('radarBody');
+      body.innerHTML = `<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:24px">Scanning...</td></tr>`;
+      try {
+        radarData = await api('/api/ports');
+        renderPortRadar();
+      } catch (err) {
+        body.innerHTML = `<tr><td colspan="5" style="text-align:center;color:var(--red);padding:24px">${esc(err.message)}</td></tr>`;
+      }
+    }
+    function renderPortRadar() {
+      const q = (document.getElementById('radarSearch')?.value || '').trim().toLowerCase();
+      const devOnly = document.getElementById('radarDevOnly')?.checked;
+      const list = (radarData.ports || []).filter((p) => {
+        if (devOnly && !p.isDevPort) return false;
+        if (!q) return true;
+        const appNames = (p.apps || []).map((a) => `${a.name} ${a.id}`).join(' ');
+        return `${p.port} ${p.pid} ${p.processName} ${appNames}`.toLowerCase().includes(q);
+      });
+      document.getElementById('radarSummary').textContent = t('radarSummary', {
+        total: radarData.total || 0,
+        dev: radarData.devCount || 0,
+        shown: list.length,
+      });
+      const body = document.getElementById('radarBody');
+      if (list.length === 0) {
+        body.innerHTML = `<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:24px">${esc(t('radarEmpty'))}</td></tr>`;
+        return;
+      }
+      body.innerHTML = list.map((p) => {
+        let ownerHtml = `<span style="color:var(--muted);font-size:12px">${esc(t('radarUnregistered'))}</span>`;
+        if (p.isSelf) {
+          ownerHtml = `<span class="chip" style="background:var(--primary-soft);color:var(--primary);font-weight:600">${esc(t('radarSelf'))}</span>`;
+        } else if (p.apps && p.apps.length > 0) {
+          ownerHtml = p.apps.map((a) => `<span class="chip" style="background:var(--green-bg);color:var(--green);font-weight:600">${esc(a.name)}</span>`).join(' ');
+        }
+        const actHtml = p.isSelf
+          ? `<span style="color:var(--muted);font-size:12px">—</span>`
+          : `<button class="btn btn-sm btn-danger" onclick="killRadarPort(${p.port}, ${p.pid}, '${esc(p.processName)}')">${esc(t('radarKill'))}</button>`;
+        return `
+          <tr>
+            <td class="radar-port">:${p.port}</td>
+            <td class="radar-pid">${p.pid}</td>
+            <td><code>${esc(p.processName)}</code></td>
+            <td>${ownerHtml}</td>
+            <td style="text-align:right">${actHtml}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+    async function killRadarPort(port, pid, proc) {
+      if (!confirm(t('radarKillConfirm', { port, pid, proc }))) return;
+      try {
+        await api(`/api/ports/${port}/kill`, { method: 'POST' });
+        showToast(t('radarKilled', { port, pid }));
+        await loadPortRadar();
+        loadStatus(true);
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
+
+    applyTheme();
+    applyLang();
 
     function showToast(msg) {
       const el = document.getElementById('toast');
@@ -830,19 +1298,24 @@
       document.getElementById('statConflicts').textContent = s.conflicts ?? 0;
       document.getElementById('statConflictsWrap').style.color = (s.conflicts || 0) > 0 ? 'var(--red)' : 'var(--text)';
       const autoText = state.autoScan?.enabled
-        ? `自动扫描已开启（每 ${state.autoScan.intervalSeconds}s${state.autoScan.autoImport ? ' · 自动导入' : ''}）`
-        : '自动扫描已关闭';
+        ? t('autoOn', { sec: state.autoScan.intervalSeconds, imp: state.autoScan.autoImport ? t('autoImp') : '' })
+        : t('autoOff');
       if (s.portRange) {
-        document.getElementById('statRange').textContent = `端口池 ${s.portRange.start}-${s.portRange.end}`;
-        document.getElementById('subInfo').textContent = `面板 :${s.hubPort} · 已分配 ${s.usedPortsCount}/${s.totalPortsCount} 端口 · ${autoText}`;
+        document.getElementById('statRange').textContent = `${t('portPool')} ${s.portRange.start}-${s.portRange.end}`;
+        document.getElementById('subInfo').textContent = t('subInfo', {
+          port: s.hubPort,
+          used: s.usedPortsCount,
+          total: s.totalPortsCount,
+          auto: autoText,
+        });
       }
-      document.getElementById('statNextPort').textContent = s.nextPort ? `下个可用端口: ${s.nextPort}` : '端口池已满';
+      document.getElementById('statNextPort').textContent = s.nextPort ? `${t('nextPort')}: ${s.nextPort}` : t('portFull');
 
       // Pending discovered banner
       const pendingCount = state.autoScanState?.pendingCount || 0;
       const banner = document.getElementById('pendingBanner');
       if (pendingCount > 0) {
-        document.getElementById('pendingBannerText').textContent = `🔍 后台自动扫描发现 ${pendingCount} 个未登记的新前端项目`;
+        document.getElementById('pendingBannerText').textContent = t('pendingBanner', { n: pendingCount });
         banner.style.display = 'flex';
       } else {
         banner.style.display = 'none';
@@ -852,7 +1325,7 @@
       const rootSel = document.getElementById('rootFilter');
       const prevVal = rootSel.value;
       const roots = state.scanRoots || [];
-      rootSel.innerHTML = `<option value="">全部来源目录 (${roots.length})</option>` +
+      rootSel.innerHTML = `<option value="">${esc(t('allRoots'))} (${roots.length})</option>` +
         roots.map((r) => `<option value="${esc(r.toLowerCase())}">${esc(r)}</option>`).join('');
       if ([...rootSel.options].some((o) => o.value === prevVal)) {
         rootSel.value = prevVal;
@@ -870,14 +1343,14 @@
       const ungroupedCount = apps.filter((a) => !(a.group && a.group.trim())).length;
 
       const pills = [
-        { key: 'all', label: '全部', count: apps.length },
-        ...(pinnedCount > 0 ? [{ key: '__pinned__', label: '★ 常用置顶', count: pinnedCount }] : []),
+        { key: 'all', label: t('grpAll'), count: apps.length },
+        ...(pinnedCount > 0 ? [{ key: '__pinned__', label: t('grpPinned'), count: pinnedCount }] : []),
         ...allGroups.map((g) => ({
           key: g,
           label: `📁 ${g}`,
           count: apps.filter((a) => (a.group || '').trim() === g).length,
         })),
-        { key: '__ungrouped__', label: '未分组', count: ungroupedCount },
+        { key: '__ungrouped__', label: t('grpUngrouped'), count: ungroupedCount },
       ];
 
       if (!pills.some((p) => p.key === currentGroup)) currentGroup = 'all';
@@ -888,15 +1361,15 @@
             <span>${esc(p.label)}</span><span class="cnt">${p.count}</span>
           </button>
         `).join('') +
-        `<button class="group-pill" style="border-style:dashed" onclick="openSettingsModal('paneGroups')">＋ 管理分组</button>`;
+        `<button class="group-pill" style="border-style:dashed" onclick="openSettingsModal('paneGroups')">${esc(t('grpManage'))}</button>`;
 
       const actionsEl = document.getElementById('groupActions');
       if (currentGroup !== 'all') {
         const curCount = pills.find((p) => p.key === currentGroup)?.count || 0;
         if (curCount > 0) {
           actionsEl.innerHTML = `
-            <button class="btn btn-sm btn-success" onclick="groupBatchAction('start')">▶ 启动本组 (${curCount})</button>
-            <button class="btn btn-sm btn-danger" onclick="groupBatchAction('stop')">■ 停止本组</button>
+            <button class="btn btn-sm btn-success" onclick="groupBatchAction('start')">${esc(t('grpStart'))} (${curCount})</button>
+            <button class="btn btn-sm btn-danger" onclick="groupBatchAction('stop')">${esc(t('grpStop'))}</button>
           `;
         } else {
           actionsEl.innerHTML = '';
@@ -956,17 +1429,17 @@
     function statusBadge(app) {
       const st = app.runtime?.status || 'stopped';
       if (app.duplicateWith?.length > 0) {
-        return `<span class="status-pill status-conflict"><span class="dot"></span>登记端口重复</span>`;
+        return `<span class="status-pill status-conflict"><span class="dot"></span>${esc(t('stDup'))}</span>`;
       }
       const map = {
-        running: ['status-running', '运行中'],
-        external: ['status-external', '外部运行中'],
-        starting: ['status-starting', '启动中...'],
-        conflict: ['status-conflict', '端口被占用'],
-        stopped: ['status-stopped', '未启动'],
+        running: ['status-running', t('stRunning')],
+        external: ['status-external', t('stExternal')],
+        starting: ['status-starting', t('stStarting')],
+        conflict: ['status-conflict', t('stConflict')],
+        stopped: ['status-stopped', t('stStopped')],
       };
       const [cls, label] = map[st] || map.stopped;
-      return `<span class="status-pill ${cls}"><span class="dot"></span>${label}</span>`;
+      return `<span class="status-pill ${cls}"><span class="dot"></span>${esc(label)}</span>`;
     }
 
     function renderApps(forceRender = true) {
@@ -1002,7 +1475,7 @@
       lastRenderSig = sig;
 
       if (filtered.length === 0) {
-        grid.innerHTML = `<div class="empty" style="grid-column: 1 / -1">没有匹配的应用。你可以点击右上角“扫描发现新项目”或“新增应用”。</div>`;
+        grid.innerHTML = `<div class="empty" style="grid-column: 1 / -1">${esc(t('emptyApps'))}</div>`;
         return;
       }
 
@@ -1013,46 +1486,46 @@
 
         let alertHtml = '';
         if (app.duplicateWith?.length > 0) {
-          alertHtml += `<div class="alert-box">⚠️ 端口 <b>${app.port}</b> 在注册表中与 [${esc(app.duplicateWith.join(', '))}] 重复，请点击编辑修改端口。</div>`;
+          alertHtml += `<div class="alert-box">${t('alertDup', { port: app.port, ids: esc(app.duplicateWith.join(', ')) })}</div>`;
         }
         if (st === 'conflict') {
-          alertHtml += `<div class="alert-box">⚠️ 端口 <b>${app.port}</b> 正被其他进程占用：PID ${app.runtime.pid} (${esc(app.runtime.processName)})</div>`;
+          alertHtml += `<div class="alert-box">${t('alertConflict', { port: app.port, pid: app.runtime.pid, proc: esc(app.runtime.processName) })}</div>`;
         }
         if (!app.exists) {
-          alertHtml += `<div class="alert-box">⚠️ 项目目录不存在，请检查路径是否移动或删除。</div>`;
+          alertHtml += `<div class="alert-box">${t('alertMissing')}</div>`;
         }
 
         const pidChip = app.runtime?.pid ? `<span class="chip">PID ${app.runtime.pid}</span>` : '';
         const kindBadge = (app.kind === 'backend')
-          ? `<span class="chip" style="background:#f3e8ff;color:#6b21a8;font-weight:600">后端</span>`
-          : `<span class="chip" style="background:#e9f2ff;color:#0052cc;font-weight:600">前端</span>`;
+          ? `<span class="chip" style="background:rgba(168,85,247,0.14);color:#a855f7;font-weight:600">${esc(t('badgeBackend'))}</span>`
+          : `<span class="chip" style="background:var(--primary-soft);color:var(--primary);font-weight:600">${esc(t('badgeFrontend'))}</span>`;
         const presetObj = app.envPresetId ? (state.envPresets || []).find((p) => p.id === app.envPresetId) : null;
         const presetBadge = presetObj
-          ? `<span class="chip" style="background:#ecfdf5;color:#047857;font-weight:600" title="使用全局环境预设">🧬 ${esc(presetObj.name)}</span>`
+          ? `<span class="chip" style="background:var(--green-bg);color:var(--green);font-weight:600">🧬 ${esc(presetObj.name)}</span>`
           : '';
         const localEnvCount = Object.keys(app.env || {}).length;
         const localEnvBadge = localEnvCount > 0
-          ? `<span class="chip" style="background:#fff7ed;color:#c2410c" title="已配置 ${localEnvCount} 项局部环境变量">⚙ Env(${localEnvCount})</span>`
+          ? `<span class="chip" style="background:var(--amber-bg);color:var(--amber)">⚙ Env(${localEnvCount})</span>`
           : '';
         const groupBadge = (app.group && app.group.trim())
-          ? `<span class="chip" style="background:#eef2ff;color:#4338ca;font-weight:500">📁 ${esc(app.group)}</span>`
+          ? `<span class="chip" style="background:rgba(99,102,241,0.14);color:#818cf8;font-weight:500">📁 ${esc(app.group)}</span>`
           : '';
-        const tagsHtml = (app.tags || []).map((t) => `<span class="chip">#${esc(t)}</span>`).join('');
+        const tagsHtml = (app.tags || []).map((tTag) => `<span class="chip">#${esc(tTag)}</span>`).join('');
 
         return `
           <article class="card ${isConflict ? 'conflict' : ''}">
             <div class="card-head">
               <div class="card-title-wrap">
                 <h2 class="card-title">
-                  <button class="pin-btn ${app.pinned ? 'pinned' : ''}" title="${app.pinned ? '取消置顶' : '星标置顶'}" onclick="togglePin('${esc(app.id)}', ${app.pinned ? 'true' : 'false'})">${app.pinned ? '★' : '☆'}</button>
-                  <span style="cursor:pointer" title="点击编辑名称与描述" onclick="openAppModal('${esc(app.id)}')">${esc(app.name)}</span>
+                  <button class="pin-btn ${app.pinned ? 'pinned' : ''}" onclick="togglePin('${esc(app.id)}', ${app.pinned ? 'true' : 'false'})">${app.pinned ? '★' : '☆'}</button>
+                  <span style="cursor:pointer" onclick="openAppModal('${esc(app.id)}')">${esc(app.name)}</span>
                   ${statusBadge(app)}
                 </h2>
-                <div class="card-id">${esc(app.id)} · ${esc(app.category || '未分类')}</div>
+                <div class="card-id">${esc(app.id)} · ${esc(app.category || t('uncategorized'))}</div>
               </div>
               <div class="port-badge">:${app.port}</div>
             </div>
-            <p class="desc" style="cursor:pointer" title="点击编辑描述" onclick="openAppModal('${esc(app.id)}')">${esc(app.description || '点击添加项目简介...')}</p>
+            <p class="desc" style="cursor:pointer" onclick="openAppModal('${esc(app.id)}')">${esc(app.description || t('addDesc'))}</p>
             <div class="meta">
               ${kindBadge}
               ${groupBadge}
@@ -1067,21 +1540,21 @@
             <div class="card-foot">
               <div class="btn-group">
                 ${!isRunning
-                  ? `<button class="btn btn-sm btn-success" onclick="appAction('${esc(app.id)}','start')" ${!app.exists ? 'disabled' : ''}>▶ 启动</button>`
-                  : `<button class="btn btn-sm btn-danger" onclick="appAction('${esc(app.id)}','stop')">■ 停止</button>
-                     <button class="btn btn-sm" onclick="appAction('${esc(app.id)}','restart')">↻ 重启</button>`
+                  ? `<button class="btn btn-sm btn-success" onclick="appAction('${esc(app.id)}','start')" ${!app.exists ? 'disabled' : ''}>${esc(t('btnStart'))}</button>`
+                  : `<button class="btn btn-sm btn-danger" onclick="appAction('${esc(app.id)}','stop')">${esc(t('btnStop'))}</button>
+                     <button class="btn btn-sm" onclick="appAction('${esc(app.id)}','restart')">${esc(t('btnRestart'))}</button>`
                 }
                 ${st === 'conflict'
-                  ? `<button class="btn btn-sm btn-danger" onclick="appAction('${esc(app.id)}','stop')">释放端口</button>`
+                  ? `<button class="btn btn-sm btn-danger" onclick="appAction('${esc(app.id)}','stop')">${esc(t('btnFreePort'))}</button>`
                   : ''
                 }
-                <a class="btn btn-sm ${isRunning ? 'btn-primary' : ''}" href="${esc(app.url)}" target="_blank" style="text-decoration:none">↗ 打开</a>
+                <a class="btn btn-sm ${isRunning ? 'btn-primary' : ''}" href="${esc(app.url)}" target="_blank" style="text-decoration:none">${esc(t('btnOpen'))}</a>
               </div>
               <div class="btn-group">
-                <button class="btn btn-sm" onclick="openLogs('${esc(app.id)}','${esc(app.name)}')">日志</button>
-                <button class="btn btn-sm" onclick="openFolder('${esc(app.id)}')">目录</button>
-                <button class="btn btn-sm" onclick="openAppModal('${esc(app.id)}')">编辑</button>
-                <button class="btn btn-sm" onclick="deleteApp('${esc(app.id)}','${esc(app.name)}')">删除</button>
+                <button class="btn btn-sm" onclick="openLogs('${esc(app.id)}','${esc(app.name)}')">${esc(t('btnLogs'))}</button>
+                <button class="btn btn-sm" onclick="openFolder('${esc(app.id)}')">${esc(t('btnFolder'))}</button>
+                <button class="btn btn-sm" onclick="openAppModal('${esc(app.id)}')">${esc(t('btnEdit'))}</button>
+                <button class="btn btn-sm" onclick="deleteApp('${esc(app.id)}','${esc(app.name)}')">${esc(t('btnDelete'))}</button>
               </div>
             </div>
           </article>

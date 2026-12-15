@@ -15,7 +15,7 @@ import {
   sanitizeEnvMap,
   sanitizeEnvPresets,
 } from './lib/registry.js';
-import { getPortSnapshot } from './lib/ports.js';
+import { getPortSnapshot, killPidTree } from './lib/ports.js';
 import { ProcessManager } from './lib/process-manager.js';
 
 const pm = new ProcessManager();
@@ -231,6 +231,68 @@ const server = http.createServer(async (req, res) => {
       const force = reqUrl.searchParams.get('force') === '1';
       const payload = await buildStatusPayload(force);
       sendJson(res, 200, payload);
+      return;
+    }
+
+    // GET /api/ports (Global Port Radar)
+    if (method === 'GET' && pathname === '/api/ports') {
+      const registry = loadRegistry();
+      const snapshot = await getPortSnapshot(true);
+      const appByPort = new Map();
+      for (const app of registry.apps) {
+        const p = Number(app.port);
+        if (!appByPort.has(p)) appByPort.set(p, []);
+        appByPort.get(p).push({ id: app.id, name: app.name, kind: app.kind || 'frontend', framework: app.framework });
+      }
+      const currentHubPort = Number(process.env.LOCALDECK_PORT || process.env.DEV_HUB_PORT || registry.hubPort || 3099);
+      const commonDevPorts = new Set([80, 443, 3000, 3001, 3002, 4000, 4200, 4321, 5000, 5001, 5173, 5174, 5175, 5432, 5500, 6379, 7000, 8000, 8001, 8080, 8081, 8088, 8443, 8501, 8888, 9000, 9090, 9229, 27017]);
+      const ports = [];
+      for (const [portNum, proc] of snapshot.entries()) {
+        const matchedApps = appByPort.get(portNum) || [];
+        const isSelf = portNum === currentHubPort || proc.pid === process.pid;
+        const isDevPort =
+          isSelf ||
+          matchedApps.length > 0 ||
+          commonDevPorts.has(portNum) ||
+          (portNum >= 3000 && portNum <= 9999) ||
+          (portNum >= Number(registry.portRange.start) && portNum <= Number(registry.portRange.end)) ||
+          (portNum >= Number(registry.backendPortRange.start) && portNum <= Number(registry.backendPortRange.end));
+        ports.push({
+          port: portNum,
+          pid: proc.pid,
+          processName: proc.name || 'unknown',
+          isSelf,
+          isDevPort,
+          apps: matchedApps,
+        });
+      }
+      ports.sort((a, b) => a.port - b.port);
+      sendJson(res, 200, { total: ports.length, devCount: ports.filter((p) => p.isDevPort).length, ports });
+      return;
+    }
+
+    // POST /api/ports/:port/kill
+    const killPortMatch = pathname.match(/^\/api\/ports\/(\d+)\/kill$/);
+    if (method === 'POST' && killPortMatch) {
+      const targetPort = Number(killPortMatch[1]);
+      const registry = loadRegistry();
+      const currentHubPort = Number(process.env.LOCALDECK_PORT || process.env.DEV_HUB_PORT || registry.hubPort || 3099);
+      if (targetPort === currentHubPort) {
+        sendJson(res, 400, { error: 'Cannot terminate LocalDeck itself' });
+        return;
+      }
+      const snapshot = await getPortSnapshot(true);
+      const listener = snapshot.get(targetPort);
+      if (!listener) {
+        sendJson(res, 404, { error: `Port ${targetPort} is not currently listening` });
+        return;
+      }
+      if (listener.pid === process.pid) {
+        sendJson(res, 400, { error: 'Cannot terminate LocalDeck itself' });
+        return;
+      }
+      const killed = await killPidTree(listener.pid);
+      sendJson(res, 200, { ok: killed, port: targetPort, pid: listener.pid, processName: listener.name });
       return;
     }
 

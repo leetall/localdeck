@@ -1,6 +1,6 @@
 {
   "name": "localdeck",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "type": "module",
   "description": "Zero-dependency local app & port manager for the Vibe Coding era. Auto-scan frontend & backend projects, prevent port conflicts, and manage processes from a sleek Web UI or CLI.",
   "keywords": [
